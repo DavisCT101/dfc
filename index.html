@@ -20,6 +20,7 @@
     <link rel="shortcut icon" href="logo.png" type="image/x-icon" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="songs-section.css" />
+    <link rel="stylesheet" href="Albums.css">
     <link rel="preconnect" href="https://www.youtube.com" />
     <link rel="preconnect" href="https://i.ytimg.com" />
     <link rel="preconnect" href="https://img.youtube.com" />
@@ -31,7 +32,7 @@
       </div>
       <div class="links" id="links">
         <a href="#home" class="on">Home</a><a href="#updates">Updates</a
-        ><a href="#songs">Songs</a><a href="#contact">Contact</a>
+        ><a href="#songs">Songs</a><a href="#albums">Albums</a><a href="#contact">Contact</a>
       </div>
       <div class="right">
         <button class="ic" id="theme" aria-label="Toggle theme">
@@ -145,39 +146,62 @@
       ><span class="bar" id="nowBar"></span>
     </div>
     <!-- ===== END SONGS ===== -->
+<!-- ===== ALBUMS: replace your whole Albums section with this, and add the Albums link to the nav ===== -->
+<section class="s" id="albums">
+  <h2>Photo albums</h2>
+  <p class="sub">A 3-picture collage of the newest albums. Tap a frame to open it, or search by name or date.</p>
+  <div class="collage" id="deck"><div class="empty">Loading albums…</div></div>
+  <div class="dk-cta"><button class="btn" id="albumsOpen" type="button">See all albums</button></div>
+</section>
 
-    <section class="s" id="albums">
-      <h2>Photo albums</h2>
-      <p class="sub">Tap a card to open the full album on Google Photos.</p>
-      <div class="albums" id="albums"></div>
-    </section>
+<!-- all albums + search + photos (opens over the page) -->
+<div class="av" id="av" hidden role="dialog" aria-modal="true" aria-label="Photo albums">
+  <div class="av-in">
+    <header class="av-bar">
+      <button class="av-x" id="avClose" type="button" aria-label="Close">✕</button>
+      <h3>Photo albums</h3>
+      <label class="av-s"><span aria-hidden="true">⌕</span><input id="avSearch" type="search" placeholder="Search by name or date (e.g. AGM, Oct 2026)" autocomplete="off"></label>
+      <span class="av-n" id="avCount"></span>
+    </header>
+    <div class="av-list" id="avList"></div>
+    <div class="av-album" id="avAlbum" hidden>
+      <div class="av-ah">
+        <button class="av-back" id="avBack" type="button">← All albums</button>
+        <div><h4 id="avAT"></h4><p><span id="avAD"></span> <span id="avN"></span></p></div>
+        <a class="av-ext" id="avExt" target="_blank" rel="noopener">Google Photos ↗</a>
+      </div>
+      <div class="av-grid" id="avPhotos"></div>
+    </div>
+  </div>
+</div>
+
+<!-- one photo, full size -->
+<div class="lbx" id="lb" hidden>
+  <button class="lbx-x" id="lbClose" type="button" aria-label="Close">✕</button>
+  <button class="lbx-p" id="lbPrev" type="button" aria-label="Previous">‹</button>
+  <img id="lbImg" alt="">
+  <button class="lbx-n" id="lbNext" type="button" aria-label="Next">›</button>
+  <span id="lbN"></span>
+</div>
 
     <section class="s" id="contact">
       <div class="contact">
         <form class="f" id="cf">
-          <h2>Contact us</h2>
-          <!-- Your Web3Forms Access Key -->
-          <input
-            type="hidden"
-            name="access_key"
-            value="30496fa5-23ce-46c0-8238-852c6bae45cf"
-          />
+  <h2>Contact us</h2>
+  <input type="hidden" name="access_key" value="30496fa5-23ce-46c0-8238-852c6bae45cf">
+  <input type="hidden" name="subject" value="New message from the DFC website">
+  <input type="hidden" name="from_name" value="DFC Website">
+  <!-- spam trap: real people never see or fill this -->
+  <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
 
-          <div class="two">
-            <label>Name<input required placeholder="Enter your name" /></label
-            ><label
-              >Email<input type="email" required placeholder="Enter your email"
-            /></label>
-          </div>
-          <label
-            >Message<textarea
-              required
-              placeholder="Enter your message"
-            ></textarea>
-          </label>
-          <button class="btn">Send message</button>
-          <div class="msg" id="cm" role="status"></div>
-        </form>
+  <div class="two">
+    <label>Name<input name="name" required placeholder="Enter your name" /></label>
+    <label>Email<input type="email" name="email" required placeholder="Enter your email" /></label>
+  </div>
+  <label>Message<textarea name="message" required placeholder="Enter your message"></textarea></label>
+  <button type="submit" class="btn">Send message</button>
+  <div class="msg" id="cm" role="status"></div>
+</form>
         <div class="promo">
           Dance for JESUS to the ends of the World.<img src="logo.png" alt="" />
         </div>
@@ -205,8 +229,8 @@
           <h4>Connect</h4>
           <ul>
             <li><a href="#contact">Contact us</a></li>
-            <li><a href="#">Instagram</a></li>
-            <li><a href="#">YouTube</a></li>
+            <li><a href="https://www.instagram.com/kirinyagauniversity_cu/">Instagram</a></li>
+            <li><a href="https://www.youtube.com/@kirinyagauniversitycu">YouTube</a></li>
           </ul>
         </div>
         <div>
@@ -219,12 +243,15 @@
       </div>
       <div class="fb">
         <span>©2026 <b>DFC</b>. All rights reserved.</span
-        ><span>Made in <b>Love</b></span>
+        ><span>Made by <b><a href="">Solvers</a></b></span>
       </div>
     </footer>
+
+    <a class="quick" id="quick" href="#updates" hidden>↑ Updates</a>
 
     <script src="data.js"></script>
     <script src="script.js"></script>
     <script src="songs.js"></script>
+    <script src="Albums.js"></script>
   </body>
 </html>

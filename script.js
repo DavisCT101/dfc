@@ -68,7 +68,7 @@ DFC.ready.then(() => {   /* wait until data.json has loaded (this closes with  }
   $('#burger').onclick = () => { const o = $('#links').classList.toggle('open'); $('#burger').setAttribute('aria-expanded', o) };
   $('#links').onclick = () => $('#links').classList.remove('open');
   $('#theme').onclick = () => { const r = document.documentElement, l = r.dataset.theme === 'light' || (!r.dataset.theme && matchMedia('(prefers-color-scheme:light)').matches); r.dataset.theme = l ? 'dark' : 'light' };
-  const secs = ['home', 'updates', 'songs', 'contact'].map(i => document.getElementById(i)).filter(Boolean);
+  const secs = ['home', 'updates', 'songs', 'albums', 'contact'].map(i => document.getElementById(i)).filter(Boolean);
   addEventListener('scroll', () => { let cur = 'home'; secs.forEach(s => { if (s.getBoundingClientRect().top < 200) cur = s.id }); document.querySelectorAll('.links a').forEach(a => a.classList.toggle('on', a.hash === '#' + cur)) }, { passive: true });
 
   /* Contact form (Web3Forms): sends to your email and confirms on the page */
