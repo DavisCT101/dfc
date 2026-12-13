@@ -7,7 +7,7 @@
 const GH = { owner: 'davisct101', repo: 'dfc', branch: 'main', path: 'data.json' }; // NOT secret. The token is never written in this file.
 /* If you open the admin on your own computer (Live Preview), put your live address here, e.g. 'https://dfc.vercel.app'. On the live site leave it ''. */
 const API_BASE = '';
-const SYNC = ['u', 'a', 'hero', 'songs'];   // these are published to GitHub. members/messages stay in the browser.
+const SYNC = ['u', 'a', 'hero', 'songs','library'];   // these are published to GitHub. members/messages stay in the browser.
 const API = `https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/`;
 const b64e = s => btoa(unescape(encodeURIComponent(s)));
 const b64d = s => decodeURIComponent(escape(atob(String(s).replace(/\s/g, ''))));
@@ -57,6 +57,12 @@ const DFC = {
         const name = `assets/uploads/${Date.now()}-${n++}.jpg`;
         const r = await fetch(API + name, { method: 'PUT', headers: DFC.hdr(), body: JSON.stringify({ message: 'Admin: upload photo', content: x.split(',')[1], branch: GH.branch }) });
         if (!r.ok) throw new Error('Photo upload failed. ' + why(r) + await detail(r));
+        return name;
+      }
+      if (typeof x === 'string' && x.startsWith('data:application/pdf')) {
+        const name = `assets/books/${Date.now()}-${n++}.pdf`;
+        const r = await fetch(API + name, { method: 'PUT', headers: DFC.hdr(), body: JSON.stringify({ message: 'Admin: upload PDF', content: x.split(',')[1], branch: GH.branch }) });
+        if (!r.ok) throw new Error('PDF upload failed. ' + why(r) + await detail(r));
         return name;
       }
       if (Array.isArray(x)) { const o = []; for (const y of x) o.push(await lift(y)); return o }

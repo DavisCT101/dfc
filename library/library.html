@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DFC Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="shortcut icon" href="../logo.png" type="image/x-icon">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="library.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body class="lib-page">
+
+<nav aria-label="Main">
+  <a class="brand" href="../index.html" title="DFC"><img src="../logo.png" alt=""><span>DFC</span></a>
+  <div class="links">
+    <a href="../index.html">Home</a>
+    <a href="library.html" class="on">Library</a>
+    <a href="../index.html#contact">Contact</a>
+  </div>
+  <div class="right">
+    <button class="ic" id="theme" aria-label="Toggle theme">◐</button>
+    <a class="btn" href="../index.html#contact">Join us</a>
+  </div>
+</nav>
+
+<main class="lib-main">
+
+  <!-- HERO -->
+  <header class="lib-hero">
+    <div>
+      <p class="lib-eye">DFC Library</p>
+      <h1>Read. Write. Share.</h1>
+      <p class="lib-sub">Download free ebooks, read in-browser with progress tracking, buy books from student authors, or borrow physical copies.</p>
+    </div>
+    <input id="libSearch" class="lib-search" type="search" placeholder="Search books, authors…" autocomplete="off">
+  </header>
+
+  <!-- TABS -->
+  <div class="lib-tabs" id="libTabs">
+    <button data-t="ebooks" class="on">Ebooks</button>
+    <button data-t="market">Marketplace</button>
+    <button data-t="borrow">Borrow</button>
+  </div>
+
+  <!-- EBOOKS -->
+  <section id="libEbooks" class="lib-pane">
+    <div class="lib-grid" id="ebGrid"><div class="empty">Loading…</div></div>
+  </section>
+
+  <!-- MARKET -->
+  <section id="libMarket" class="lib-pane" hidden>
+    <div class="lib-grid" id="mkGrid"><div class="empty">Loading…</div></div>
+  </section>
+
+  <!-- BORROW -->
+  <section id="libBorrow" class="lib-pane" hidden>
+    <div class="lib-grid" id="brGrid"><div class="empty">Loading…</div></div>
+  </section>
+
+</main>
+
+<!-- READER (in-page PDF) -->
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true">
+  <div class="reader-bar">
+    <button class="rbtn" id="rdBack">← Back</button>
+    <h3 id="rdTitle"></h3>
+    <span class="rd-pct" id="rdPct">0%</span>
+    <button class="rbtn" id="rdDl" title="Download">⬇</button>
+  </div>
+  <div class="reader-progress"><i id="rdBar"></i></div>
+  <div class="reader-pages" id="rdPages"></div>
+  <div class="reader-nav">
+    <button class="rbtn" id="rdPrev">‹ Prev</button>
+    <span id="rdNum"></span>
+    <button class="rbtn" id="rdNext">Next ›</button>
+  </div>
+</div>
+
+<!-- BORROW MODAL -->
+<div class="modal" id="borrowModal" hidden>
+  <div class="modal-box">
+    <h3>Borrow this book</h3>
+    <p id="bmBook"></p>
+    <label>Your name<input id="bmName" required></label>
+    <label>Your email<input id="bmEmail" type="email" required></label>
+    <label>Your WhatsApp<input id="bmPhone" required placeholder="2547…"></label>
+    <div class="modal-actions">
+      <button class="btn ghost" id="bmCancel">Cancel</button>
+      <button class="btn" id="bmSubmit">Request borrow</button>
+    </div>
+    <p class="modal-msg" id="bmMsg"></p>
+  </div>
+</div>
+
+<a class="quick" href="../index.html">↑ Home</a>
+
+<script src="../data.js"></script>
+<script src="auth.js"></script>
+<script src="library.js"></script>
+</body>
+</html>
