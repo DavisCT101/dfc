@@ -149,10 +149,22 @@ DFC.ready.then(() => {
     }
     pui();
   }
+  const slotY = i => { const r = sec.getBoundingClientRect(), range = sec.offsetHeight - innerHeight; return r.top + scrollY + (list.length > 1 ? i / (list.length - 1) * range : 0) };
+  function pinned() {   // true while the songs fill the screen and own the scroll
+    if (!unlocked || !vis || frozen || list.length < 2) return false;
+    const r = sec.getBoundingClientRect();
+    return r.top <= 1 && r.bottom >= innerHeight - 1;
+  }
+  const edge = dir => (dir < 0 ? idx <= 0 : idx >= list.length - 1);   // at the ends the page may leave the section
   function goTo(i) {
     if (!unlocked || i < 0 || i >= list.length) return false;
-    const r = sec.getBoundingClientRect(), range = sec.offsetHeight - innerHeight;
-    scrollTo({ top: r.top + scrollY + (list.length > 1 ? i / (list.length - 1) * range : 0), behavior: 'smooth' }); return true;
+    scrollTo({ top: slotY(i), behavior: 'smooth' }); return true;
+  }
+  function step(dir) {   // one gesture = one song, landing exactly on its slot (reels / TikTok style)
+    if (!pinned() || idx < 0) return false;
+    const n = clamp(idx + dir, 0, list.length - 1);
+    if (n === idx) return false;
+    jumpY(slotY(n)); return true;
   }
   function advance() {   // next song; if the visitor scrolled away we crossfade without yanking the page back
     const n = (cur ? cur.i : idx) + 1;
@@ -253,7 +265,7 @@ DFC.ready.then(() => {
   new IntersectionObserver(es => { vis = es[0].isIntersecting; if (!vis) leave(); pui() }, { rootMargin: '120px' }).observe(sec);
   addEventListener('resize', place);
 
-  function start() { Promise.resolve(prepare()).then(() => { build(); upgradeCovers(); (function tick() { requestAnimationFrame(tick); if (!vis || frozen) return; const t = target(); f += (t - f) * .14; if (Math.abs(t - f) < .001) f = t; place() })() }).catch(fail) }
+  function start() { Promise.resolve(prepare()).then(() => { build(); upgradeCovers(); (function tick() { requestAnimationFrame(tick); if (!vis || frozen) return; const t = Math.round(target()); if (t !== f) { f = t; place() } })() }).catch(fail) }
   Promise.race([document.fonts ? document.fonts.load('italic 64px "Playfair Display"') : 0, new Promise(r => setTimeout(r, 1500))]).then(start, start);
 
 });

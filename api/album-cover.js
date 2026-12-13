@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
     const html = await page.text();
     const meta = p => {
       const a = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${p}["'][^>]*content=["']([^"']*)["']`, 'i'))
-             || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${p}["']`, 'i'));
+        || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${p}["']`, 'i'));
       return a ? decode(a[1]) : '';
     };
     let img = meta('og:image');
