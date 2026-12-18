@@ -12,11 +12,7 @@ for (const name of [
   'album-cover',
   'album-photos',
   'book-cover',
-  'book-download',
-  'book-page',
-  'book-reader',
   'book-search',
-  'book-text',
   'borrow-requests',
   'photo-download',
   'photo-proxy',
@@ -26,6 +22,18 @@ for (const name of [
   'yt-search'
 ]) {
   const handler = require(path.join(__dirname, 'api', `${name}.js`));
+  app.all(`/api/${name}`, (req, res) => handler(req, res));
+}
+
+const bookApi = require(path.join(__dirname, 'api', 'book.js'));
+const bookHandlers = {
+  'book-download': require(path.join(__dirname, 'lib', 'api', 'book-download.js')),
+  'book-page': require(path.join(__dirname, 'lib', 'api', 'book-page.js')),
+  'book-reader': require(path.join(__dirname, 'lib', 'api', 'book-reader.js')),
+  'book-text': require(path.join(__dirname, 'lib', 'api', 'book-text.js'))
+};
+app.all('/api/book', (req, res) => bookApi(req, res));
+for (const [name, handler] of Object.entries(bookHandlers)) {
   app.all(`/api/${name}`, (req, res) => handler(req, res));
 }
 

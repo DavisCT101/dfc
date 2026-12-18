@@ -1,1 +1,9 @@
-{ "crons": [{ "path": "/api/send-reminders", "schedule": "0 9 * * *" }] }
+{
+	"crons": [{ "path": "/api/send-reminders", "schedule": "0 9 * * *" }],
+	"rewrites": [
+		{ "source": "/api/book-download", "destination": "/api/book?action=book-download" },
+		{ "source": "/api/book-page", "destination": "/api/book?action=book-page" },
+		{ "source": "/api/book-reader", "destination": "/api/book?action=book-reader" },
+		{ "source": "/api/book-text", "destination": "/api/book?action=book-text" }
+	]
+}

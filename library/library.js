@@ -89,7 +89,7 @@ DFC.ready.then(() => {
   /* ==================== covers ==================== */
   function coverUrlFor(book) {
     // page-1 images are pre-generated into assets/books/book-covers (scripts/generate-covers.js)
-    if (book.pdf) return `${getBase()}/api/book-page?pdf=${encodeURIComponent(book.pdf)}&page=1&w=600`;
+    if (book.pdf) return `${getBase()}/api/book?action=book-page&pdf=${encodeURIComponent(book.pdf)}&page=1&w=600`;
     return `${getBase()}/api/book-cover?t=${encodeURIComponent(book.t)}&a=${encodeURIComponent(book.a || '')}`;
   }
   function onlineCoverUrl(book) {
@@ -376,7 +376,7 @@ DFC.ready.then(() => {
   }
 
   function downloadExternalBook(b) {
-    downloadBlobFromUrl(`${getBase()}/api/book-download`, `${b.title}.pdf`, {
+    downloadBlobFromUrl(`${getBase()}/api/book?action=book-download`, `${b.title}.pdf`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ book: b, format: 'auto' })
@@ -528,7 +528,7 @@ DFC.ready.then(() => {
 
     let data;
     if (serverTextOk) {
-      const r = await fetch(`${getBase()}/api/book-text?pdf=${encodeURIComponent(bookObj.data.pdf)}&page=${page}`);
+      const r = await fetch(`${getBase()}/api/book?action=book-text&pdf=${encodeURIComponent(bookObj.data.pdf)}&page=${page}`);
       if (r.status === 501) {
         serverTextOk = false;
         data = await clientPageText(bookObj, page);
@@ -551,7 +551,7 @@ DFC.ready.then(() => {
   async function fetchExternalText(bookObj, page) {
     const key = `x:${bookObj.data.id}:${page}`;
     if (textCache.has(key)) return textCache.get(key);
-    const r = await fetch(`${getBase()}/api/book-reader`, {
+    const r = await fetch(`${getBase()}/api/book?action=book-reader`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ book: bookObj.data, page })
@@ -570,7 +570,7 @@ DFC.ready.then(() => {
 
   /* ---------- server-side page image ---------- */
   const pageImageUrl = (bookObj, page, w) =>
-    `${getBase()}/api/book-page?pdf=${encodeURIComponent(bookObj.data.pdf)}&page=${page}&w=${w}`;
+    `${getBase()}/api/book?action=book-page&pdf=${encodeURIComponent(bookObj.data.pdf)}&page=${page}&w=${w}`;
 
   async function ensurePageImage(bookObj, page, w) {
     const key = `i:${bookObj.data.id}:${page}:${w}`;
@@ -733,7 +733,7 @@ DFC.ready.then(() => {
     const dlBox = $('#rdDlGroup');
     dlBox.innerHTML = formats.map(f => `<button class="rbtn" data-fmt-dl="${esc(f)}">⬇ .${esc(String(f).toUpperCase())}</button>`).join('');
     dlBox.querySelectorAll('[data-fmt-dl]').forEach(btn => {
-      btn.onclick = () => downloadBlobFromUrl(`${getBase()}/api/book-download`, `${activeBook.data.title}.${btn.dataset.fmtDl}`, {
+      btn.onclick = () => downloadBlobFromUrl(`${getBase()}/api/book?action=book-download`, `${activeBook.data.title}.${btn.dataset.fmtDl}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ book: activeBook.data, format: btn.dataset.fmtDl })
