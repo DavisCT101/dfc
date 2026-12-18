@@ -6,7 +6,7 @@
    ===================================================================== */
 const GH = { owner: 'davisct101', repo: 'dfc', branch: 'main', path: 'data.json' }; // NOT secret. The token is never written in this file.
 /* If you open the admin on your own computer (Live Preview), put your live address here, e.g. 'https://dfc.vercel.app'. On the live site leave it ''. */
-const API_BASE = '';
+var API_BASE = '';
 const SYNC = ['u', 'a', 'hero', 'songs','library'];   // these are published to GitHub. members/messages stay in the browser.
 const API = `https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/`;
 const b64e = s => btoa(unescape(encodeURIComponent(s)));
@@ -27,6 +27,15 @@ const DFC = {
 
   /* Loads data.json once. Visitors read the deployed copy; the signed-in admin reads the newest copy straight from GitHub. */
   async load() {
+    if (!API_BASE && (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:')) {
+      const sameOk = await tf('/api/tts', {}, 1500).then(r => r.ok).catch(() => false);
+      if (!sameOk) {
+        for (const cand of ['http://localhost:5000', 'http://127.0.0.1:5000', 'http://localhost:3000']) {
+          const ok = await tf(cand + '/api/tts', {}, 1500).then(r => r.ok).catch(() => false);
+          if (ok) { API_BASE = cand; break; }
+        }
+      }
+    }
     let d = null;
     if (DFC.token()) {
       try { const g = await tf(API + GH.path + '?ref=' + GH.branch + '&t=' + Date.now(), { headers: DFC.hdr() }); if (g.ok) d = JSON.parse(b64d((await g.json()).content)) } catch (e) { }

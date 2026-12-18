@@ -32,7 +32,7 @@
       </div>
       <div class="links" id="links">
         <a href="#home" class="on">Home</a><a href="#updates">Updates</a
-        ><a href="#songs">Songs</a><a href="#albums">Albums</a><a href="/library/library.html">Library</a><a href="#contact">Contact</a>
+        ><a href="#songs">Songs</a><a href="#albums">Albums</a><a href="library/library.html">Library</a><a href="#contact">Contact</a>
       </div>
       <div class="right">
         <button class="ic" id="theme" aria-label="Toggle theme">
@@ -170,6 +170,25 @@
         <div><h4 id="avAT"></h4><p><span id="avAD"></span> <span id="avN"></span></p></div>
         <a class="av-ext" id="avExt" target="_blank" rel="noopener">Google Photos ↗</a>
       </div>
+      <div class="av-face-panel" id="avFacePanel" hidden>
+        <div class="av-face-top">
+          <div class="av-face-title">
+            <img id="avMyFaceImg" class="av-my-face" hidden alt="">
+            <div>
+              <b>People &amp; Face Finder</b>
+              <span id="avFaceInfo">Group photos by faces so you can find your pictures fast</span>
+            </div>
+          </div>
+          <div class="av-face-btns">
+            <button type="button" class="av-pill" id="avFindMeBtn" hidden>Find My Photos (0)</button>
+            <label class="av-pill" id="avAddFaceLbl" style="cursor:pointer">Add My Face Photo<input id="avAddFaceInp" type="file" accept="image/*" hidden></label>
+            <button type="button" class="av-pill ghost" id="avScanBtn">Categorize by Faces</button>
+            <button type="button" class="av-pill ghost" id="avStopScanBtn" hidden>Stop</button>
+          </div>
+        </div>
+        <div class="av-face-prog" id="avFaceProg" hidden><i id="avFaceBar"></i></div>
+        <div class="av-people" id="avPeople"></div>
+      </div>
       <div class="av-grid" id="avPhotos"></div>
     </div>
   </div>
@@ -177,6 +196,7 @@
 
 <!-- one photo, full size -->
 <div class="lbx" id="lb" hidden>
+  <button class="lbx-dl" id="lbDl" type="button" aria-label="Download photo">⬇ Download</button>
   <button class="lbx-x" id="lbClose" type="button" aria-label="Close">✕</button>
   <button class="lbx-p" id="lbPrev" type="button" aria-label="Previous">‹</button>
   <img id="lbImg" alt="">
@@ -249,7 +269,12 @@
 
     <a class="quick" id="quick" href="#updates" hidden>↑ Updates</a>
 
+    <div class="dfc-toast" id="dfcToast" hidden role="status"></div>
+
     <script src="data.js"></script>
+    <script src="face-api.js"></script>
+    <script src="face-helper.js"></script>
+    <script src="library/auth.js"></script>
     <script src="script.js"></script>
     <script src="songs.js"></script>
     <script src="Albums.js"></script>

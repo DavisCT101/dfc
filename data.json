@@ -455,23 +455,209 @@
       "ym": "",
       "i": ""
     }
-  ],  "library": {
+  ],
+  "library": {
     "waOwner": "254712345678",
     "ebooks": [
-      { "id": "eb1",  "t": "God in Missions",                          "a": "Unknown",            "desc": "", "cover": "", "pdf": "/assets/books/god-in-missions.pdf",                          "pages": 0, "price": 0, "tags": ["missions"],           "added": "2026-01-15" },
-      { "id": "eb2",  "t": "Lectures on Revival",                      "a": "Charles Finney",     "desc": "", "cover": "", "pdf": "/assets/books/lectures-on-revival-finney.pdf",               "pages": 0, "price": 0, "tags": ["revival"],            "added": "2026-01-15" },
-      { "id": "eb3",  "t": "Life on Mission",                          "a": "Dustin Willis",      "desc": "", "cover": "", "pdf": "/assets/books/life-on-mission-joining-the-everyday-mission-of-god-dustin-willis.pdf", "pages": 0, "price": 0, "tags": ["missions"],           "added": "2026-01-15" },
-      { "id": "eb4",  "t": "Lord, Change My Attitude Before It's Too Late", "a": "Erwin W. Lutzer", "desc": "", "cover": "", "pdf": "/assets/books/lord-change-my-attitude-before-its-too-late-lutzer-erwin-w-macdonald.pdf", "pages": 0, "price": 0, "tags": ["attitude","growth"], "added": "2026-01-15" },
-      { "id": "eb5",  "t": "Radical Gratitude",                        "a": "Unknown",            "desc": "", "cover": "", "pdf": "/assets/books/radical-gratitude-discovering-joy-through-everyday-thankfulness.pdf", "pages": 0, "price": 0, "tags": ["gratitude"],          "added": "2026-01-15" },
-      { "id": "eb6",  "t": "The 48 Laws of Power",                     "a": "Robert Greene",      "desc": "", "cover": "", "pdf": "/assets/books/the-48-laws-of-power-robert-greene-1.pdf",      "pages": 0, "price": 0, "tags": ["secular"],            "added": "2026-01-15" },
-      { "id": "eb7",  "t": "The Spiritual Man",                        "a": "Watchman Nee",       "desc": "", "cover": "", "pdf": "/assets/books/the-spiritual-man-watchman-nee-261127-220857.pdf", "pages": 0, "price": 0, "tags": ["classic","spirit"],   "added": "2026-01-15" },
-      { "id": "eb8",  "t": "The 5 AM Club",                            "a": "Robin Sharma",       "desc": "", "cover": "", "pdf": "/assets/books/the-5-am-club.pdf",                            "pages": 0, "price": 0, "tags": ["productivity"],       "added": "2026-01-15" },
-      { "id": "eb9",  "t": "The Church on Mission",                    "a": "Craig Ott",          "desc": "", "cover": "", "pdf": "/assets/books/the-church-on-mission-ott-craig-z-library-sk-1lib-sk-z-lib-sk.pdf", "pages": 0, "price": 0, "tags": ["missions","church"],  "added": "2026-01-15" },
-      { "id": "eb10", "t": "The Grumbler's Guide to Giving Thanks",    "a": "Unknown",            "desc": "", "cover": "", "pdf": "/assets/books/the-grumblers-guide-to-giving-thanks-reclaiming-the-gifts-of-a-lost.pdf", "pages": 0, "price": 0, "tags": ["gratitude"],          "added": "2026-01-15" },
-      { "id": "eb11", "t": "The Purpose Driven Church",                "a": "Rick Warren",        "desc": "", "cover": "", "pdf": "/assets/books/the-purpose-driven-church-growth-without-compromising-your-message.pdf", "pages": 0, "price": 0, "tags": ["church","growth"],    "added": "2026-01-15" }
+      {
+        "id": "eb1",
+        "t": "Let the Nations Be Glad!",
+        "a": "John Piper",
+        "desc": "The supremacy of God in missions.",
+        "cover": "",
+        "pdf": "/assets/books/John_Piper_Let_the_Nations_Be_Glad!_The_Supremacy_of_God_in_Missions.pdf",
+        "pages": 0,
+        "price": 0,
+        "tags": [
+          "missions",
+          "worship"
+        ],
+        "added": "2026-01-15"
+      },
+      {
+        "id": "eb2",
+        "t": "Lectures on Revival",
+        "a": "Charles Finney",
+        "desc": "",
+        "cover": "",
+        "pdf": "/assets/books/lectures-on-revival-finney.pdf",
+        "pages": 0,
+        "price": 0,
+        "tags": [
+          "revival"
+        ],
+        "added": "2026-01-15"
+      },
+      {
+        "id": "eb3",
+        "t": "Life on Mission",
+        "a": "Dustin Willis",
+        "desc": "",
+        "cover": "",
+        "pdf": "/assets/books/life-on-mission-joining-the-everyday-mission-of-god-dustin-willis.pdf",
+        "pages": 0,
+        "price": 0,
+        "tags": [
+          "missions"
+        ],
+        "added": "2026-01-15"
+      },
+      {
+        "id": "eb4",
+        "t": "Lord, Change My Attitude Before It's Too Late",
+        "a": "Erwin W. Lutzer",
+        "desc": "",
+        "cover": "",
+        "pdf": "/assets/books/lord-change-my-attitude-before-its-too-late-lutzer-erwin-w-macdonald.pdf",
+        "pages": 0,
+        "price": 0,
+        "tags": [
+          "attitude",
+          "growth"
+        ],
+        "added": "2026-01-15"
+      },
+      {
+        "id": "eb5",
+        "t": "Radical Gratitude",
+        "a": "Unknown",
+        "desc": "",
+        "cover": "",
+        "pdf": "/assets/books/radical-gratitude-discovering-joy-through-everyday-thankfulness.pdf",
+        "pages": 0,
+        "price": 0,
+        "tags": [
+          "gratitude"
+        ],
+        "added": "2026-01-15"
+      },
+      {
+        "id": "eb6",
+        "t": "The 48 Laws of Power",
+        "a": "Robert Greene",
+        "desc": "",
+        "cover": "",
+        "pdf": "/assets/books/the-48-laws-of-power-robert-greene-1.pdf",
+        "pages": 0,
+        "price": 0,
+        "tags": [
+          "secular"
+        ],
+        "added": "2026-01-15"
+      },
+      {
+        "id": "eb7",
+        "t": "The Spiritual Man",
+        "a": "Watchman Nee",
+        "desc": "",
+        "cover": "",
+        "pdf": "/assets/books/the-spiritual-man-watchman-nee-261127-220857.pdf",
+        "pages": 0,
+        "price": 0,
+        "tags": [
+          "classic",
+          "spirit"
+        ],
+        "added": "2026-01-15"
+      },
+      {
+        "id": "eb8",
+        "t": "The 5 AM Club",
+        "a": "Robin Sharma",
+        "desc": "",
+        "cover": "",
+        "pdf": "/assets/books/the-5-am-club.pdf",
+        "pages": 0,
+        "price": 0,
+        "tags": [
+          "productivity"
+        ],
+        "added": "2026-01-15"
+      },
+      {
+        "id": "eb9",
+        "t": "The Church on Mission",
+        "a": "Craig Ott",
+        "desc": "",
+        "cover": "",
+        "pdf": "/assets/books/the-church-on-mission-ott-craig-z-library-sk-1lib-sk-z-lib-sk.pdf",
+        "pages": 0,
+        "price": 0,
+        "tags": [
+          "missions",
+          "church"
+        ],
+        "added": "2026-01-15"
+      },
+      {
+        "id": "eb10",
+        "t": "The Grumbler's Guide to Giving Thanks",
+        "a": "Unknown",
+        "desc": "",
+        "cover": "",
+        "pdf": "/assets/books/the-grumblers-guide-to-giving-thanks-reclaiming-the-gifts-of-a-lost.pdf",
+        "pages": 0,
+        "price": 0,
+        "tags": [
+          "gratitude"
+        ],
+        "added": "2026-01-15"
+      },
+      {
+        "id": "eb11",
+        "t": "The Purpose Driven Church",
+        "a": "Rick Warren",
+        "desc": "",
+        "cover": "",
+        "pdf": "/assets/books/the-purpose-driven-church-growth-without-compromising-your-message.pdf",
+        "pages": 0,
+        "price": 0,
+        "tags": [
+          "church",
+          "growth"
+        ],
+        "added": "2026-01-15"
+      }
     ],
     "market": [],
-    "borrow": [],
+    "borrow": [
+      {
+        "id": "br1",
+        "t": "Desiring God (Hardcover)",
+        "a": "John Piper",
+        "copies": 3,
+        "available": 2,
+        "location": "DFC Office Shelf A2",
+        "cover": ""
+      },
+      {
+        "id": "br2",
+        "t": "Mere Christianity",
+        "a": "C.S. Lewis",
+        "copies": 4,
+        "available": 3,
+        "location": "DFC Office Shelf A1",
+        "cover": ""
+      },
+      {
+        "id": "br3",
+        "t": "Celebration of Discipline",
+        "a": "Richard J. Foster",
+        "copies": 2,
+        "available": 1,
+        "location": "DFC Office Shelf B3",
+        "cover": ""
+      },
+      {
+        "id": "br4",
+        "t": "The Pursuit of God",
+        "a": "A.W. Tozer",
+        "copies": 3,
+        "available": 0,
+        "location": "DFC Office Shelf A4",
+        "cover": ""
+      }
+    ],
     "loans": []
   }
 }

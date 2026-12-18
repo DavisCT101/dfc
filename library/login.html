@@ -3,17 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>DFC Login</title>
+  <title>DFC Sign In</title>
   <link rel="stylesheet" href="../style.css">
   <style>
     body{display:grid;place-items:center;min-height:100vh;margin:0}
-    .authbox{width:min(90vw,380px);display:flex;flex-direction:column;gap:12px;
+    .authbox{width:min(92vw,400px);display:flex;flex-direction:column;gap:12px;
       padding:28px;background:#1b1719;border-radius:18px;border:1px solid rgba(245,163,10,.3)}
     .authbox h2{margin:0;color:var(--amber,#f5a30a)}
     .authbox input{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
       background:#121011;color:#fff;font:inherit}
     .authbox button{padding:10px;border-radius:10px;border:0;background:var(--amber,#f5a30a);
       color:#1a1200;font-weight:600;cursor:pointer}
+    .face-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .face-btn{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid rgba(245,163,10,.5);
+      color:#fff;font-size:.82rem;cursor:pointer}
+    .face-prev{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #f5a30a}
     .msg{min-height:1.2em;font-size:.85rem}
   </style>
 </head>
@@ -24,31 +28,60 @@
     <input id="em" type="email" placeholder="Email">
     <input id="pw" type="password" placeholder="Password">
     <input id="ph" placeholder="WhatsApp 2547… (signup only)">
+    <div id="faceWrap" style="display:none">
+      <div class="face-row">
+        <img id="facePrev" class="face-prev" hidden alt="Face preview">
+        <label class="face-btn">
+          <span id="faceLbl">Add Face Photo (for Albums Finder)</span>
+          <input id="faceFile" type="file" accept="image/*" hidden>
+        </label>
+      </div>
+    </div>
     <button id="go">Login</button>
     <p class="msg" id="msg"></p>
     <p style="font-size:.8rem;opacity:.7;margin:0">
       No account? <a href="#" id="swap" style="color:var(--amber,#f5a30a)">Sign up</a>
     </p>
   </div>
+  <script src="../face-api.js"></script>
+  <script src="../face-helper.js"></script>
   <script src="auth.js"></script>
   <script>
-    let signup = false;
+    let signup = false, faceData = null;
     const $ = s => document.querySelector(s);
     $('#swap').onclick = e => {
       e.preventDefault();
       signup = !signup;
       $('#ttl').textContent = signup ? 'Sign up' : 'Login';
       $('#go').textContent = signup ? 'Create account' : 'Login';
-      ['#nm','#ph'].forEach(x => $(x).style.display = signup ? '' : 'none');
+      ['#nm', '#ph', '#faceWrap'].forEach(x => $(x).style.display = signup ? '' : 'none');
     };
-    $('#nm').style.display = $('#ph').style.display = 'none';
+    $('#nm').style.display = $('#ph').style.display = $('#faceWrap').style.display = 'none';
+
+    $('#faceFile').onchange = async e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      $('#faceLbl').textContent = 'Analyzing face…';
+      $('#msg').textContent = '';
+      try {
+        faceData = await DFCFace.extractFaceFromFile(f);
+        $('#facePrev').src = faceData.avatarUrl;
+        $('#facePrev').hidden = false;
+        $('#faceLbl').textContent = 'Change Face Photo';
+        $('#msg').textContent = '✅ Face captured! Albums will find your photos automatically.';
+      } catch (err) {
+        $('#faceLbl').textContent = 'Add Face Photo (for Albums Finder)';
+        $('#msg').textContent = '❌ ' + err.message;
+      }
+    };
+
     $('#go').onclick = () => {
       try {
-        if (signup) Auth.signup($('#em').value.trim(), $('#pw').value, $('#nm').value.trim(), $('#ph').value.trim());
+        if (signup) Auth.signup($('#em').value.trim(), $('#pw').value, $('#nm').value.trim(), $('#ph').value.trim(), faceData);
         else Auth.login($('#em').value.trim(), $('#pw').value);
         const next = new URLSearchParams(location.search).get('next') || 'library.html';
         location.href = next;
-      } catch (e) { $('#msg').textContent = '❌ ' + e.message }
+      } catch (e) { $('#msg').textContent = '❌ ' + e.message; }
     };
   </script>
 </body>

@@ -1,0 +1,14 @@
+{
+  "name": "dfc-static-cms",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node local-server.js",
+    "dev": "node --watch local-server.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "msedge-tts": "^2.1.1",
+    "pdfjs-dist": "^6.5.438"
+  }
+}
