@@ -2,3 +2,5 @@
 .env*
 
 models/
+
+node_modules/
