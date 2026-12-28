@@ -515,6 +515,16 @@
     "waOwner": "254712345678",
     "ebooks": [
       {
+        "id": "eb1798446436249",
+        "t": "The psychology of money",
+        "a": "Morgan housel",
+        "desc": "",
+        "cover": "",
+        "pdf": "assets/books/1798446436312-the-psychology-of-money.pdf",
+        "tags": [],
+        "price": 0
+      },
+      {
         "id": "eb1798445710896",
         "t": "Atomic habits",
         "a": "James clear",
