@@ -512,7 +512,7 @@
     }
   ],
   "library": {
-    "waOwner": "254712345678",
+    "waOwner": "254111255181",
     "ebooks": [
       {
         "id": "eb1798447641642",
@@ -825,6 +825,24 @@
       }
     ],
     "market": [
+      {
+        "id": "ma1798461258166",
+        "t": "Wealth mastermind",
+        "a": "Min.Ariel.Sharon",
+        "desc": "",
+        "cover": "assets/uploads/1798461268577-0.jpg",
+        "price": 600,
+        "wa": "254111814121"
+      },
+      {
+        "id": "ma1798461173471",
+        "t": "Overcoming poverty addiction",
+        "a": "Min.Ariel.Sharon",
+        "desc": "",
+        "cover": "assets/uploads/1798461271346-1.jpg",
+        "price": 600,
+        "wa": "254111814121"
+      },
       {
         "id": "ma1798451760976",
         "t": "Understanding the love",
