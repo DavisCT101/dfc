@@ -5,6 +5,8 @@
    it through the GitHub API, and Vercel redeploys the site automatically.
    ===================================================================== */
 const GH = { owner: 'davisct101', repo: 'dfc', branch: 'main', path: 'data.json' }; // NOT secret. The token is never written in this file.
+/* Deployed site. Used for API calls when you preview the files locally without running a server. */
+const LIVE_API = 'https://dfcdancers.vercel.app';
 /* If you open the admin on your own computer (Live Preview), put your live address here, e.g. 'https://dfc.vercel.app'. On the live site leave it ''. */
 var API_BASE = '';
 const SYNC = ['u', 'a', 'hero', 'songs','library'];   // these are published to GitHub. members/messages stay in the browser.
@@ -35,6 +37,9 @@ const DFC = {
           if (ok) { API_BASE = cand; break; }
         }
       }
+      /* No local API (a plain Live Preview): use the deployed one so search, TTS and the
+         book reader still answer instead of returning an HTML 404 page. */
+      if (!API_BASE && !sameOk) API_BASE = LIVE_API;
     }
     let d = null;
     if (DFC.token()) {
@@ -128,7 +133,18 @@ const DFC = {
   /* Full picture address for previews: 'assets/images/a.jpg' works even when the page is inside /admin/ */
   url(u) { const s = DFC.safe(u); if (!s) return ''; return /^(https?:|data:)/.test(s) ? s : new URL(s.replace(/^\//, ''), new URL('./', HERE)).href },
   esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
-  safe: u => { u = String(u || '').trim().replace(/\\/g, '/'); if (/^data:image\/(jpeg|png|webp|gif);base64,[\w+\/=]+$/.test(u)) return u; return /^(https?:\/\/[^\s'"]+|[\w\-. ()%\/]+)$/.test(u) ? (/%/.test(u) ? u : encodeURI(u)) : '' },
+  /* Accepts real file names such as "Eat That Frog 21 … ( PDFDrive ).pdf" or "…_sk,_1lib.pdf".
+     Only characters that must be escaped (or that would change the URL) are rejected. */
+  safe: u => {
+    u = String(u || '').trim().replace(/\\/g, '/');
+    if (/^data:image\/(jpeg|png|webp|gif);base64,[\w+\/=]+$/.test(u)) return u;
+    if (/^https?:\/\//i.test(u)) {
+      if (/["'<>\x00-\x1F]/.test(u)) return '';
+      return /\s/.test(u) && !/%/.test(u) ? encodeURI(u) : u;
+    }
+    if (!u || u.startsWith('//') || /[?#":<>\x00-\x1F]/.test(u)) return '';
+    return /%/.test(u) ? u : encodeURI(u);
+  },
   admin() { return DFC.get('admin', { user: 'admin', pass: 'dfc2026', name: 'DFC Admin', email: '', phone: '', role: 'Administrator' }) },
   resize(file, max = 900) { return new Promise(res => { const r = new FileReader(); r.onload = () => { const i = new Image(); i.onload = () => { const s = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = i.width * s; c.height = i.height * s; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .72)) }; i.src = r.result }; r.readAsDataURL(file) }) },
   defaults: {

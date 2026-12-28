@@ -1,5 +1,10 @@
 // local-server.js — Run the old CMS website locally with all Vercel API routes working
-const express = require('../server/node_modules/express');
+let express;
+try {
+  express = require('express');                 // npm install
+} catch (e) {
+  express = require('../server/node_modules/express'); // older layout
+}
 const path = require('path');
 
 const app = express();

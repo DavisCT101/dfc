@@ -4,7 +4,7 @@ DFC.ready.then(() => {
     const L = k => DFC.get(K[k], D[k]), W = (k, v) => DFC.set(K[k], v);
     const ses = { get() { try { return sessionStorage.getItem('dfc_admin') === '1' } catch (e) { return window._a === 1 } }, set(v) { try { sessionStorage.setItem('dfc_admin', v ? '1' : '0') } catch (e) { window._a = v ? 1 : 0 } } };
     let view = 'dashboard', sel = null, ed = null, q = '';
-    const TITLES = { dashboard: 'Dashboard', members: 'Members', messages: 'Messages', updates: 'Updates', songs: 'Songs', albums: 'Albums', hero: 'Hero images', profile: 'My profile' };
+    const TITLES = { dashboard: 'Dashboard', members: 'Members', messages: 'Messages', updates: 'Updates', songs: 'Songs', albums: 'Albums', hero: 'Hero images', library: 'Library', profile: 'My profile' };
     const ini = n => (n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
     const when = t => new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
     const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 2200) };
@@ -17,7 +17,7 @@ DFC.ready.then(() => {
     const V = {
         dashboard() {
             const M = L('m'), G = L('g');
-            const st = [['Members', M.filter(x => x.s !== 'pending').length, 'members'], ['Pending', M.filter(x => x.s === 'pending').length, 'members'], ['Unread messages', G.filter(x => !x.r).length, 'messages'], ['Updates', L('u').length, 'updates'], ['Albums', L('a').length, 'albums'], ['Songs', L('s').length, 'songs']];
+            const st = [['Members', M.filter(x => x.s !== 'pending').length, 'members'], ['Pending', M.filter(x => x.s === 'pending').length, 'members'], ['Unread messages', G.filter(x => !x.r).length, 'messages'], ['Updates', L('u').length, 'updates'], ['Albums', L('a').length, 'albums'], ['Songs', L('s').length, 'songs'], ['Books', DFCLibrary.count(), 'library']];
             return `<section class="card hello"><div><h2>Welcome back, ${E(DFC.admin().name)}</h2><p class="mute">Manage the DFC website from here.</p></div><a class="btn" href="https://dfcdancers.vercel.app" target="_blank">View website</a></section>
  <div class="stats">${st.map(s => `<button class="card stat" data-v="${s[2]}"><b>${s[1]}</b><span class="mute">${s[0]}</span></button>`).join('')}</div>
  <div class="two"><section class="card"><h3>Recent messages</h3>${G.length ? G.slice(0, 4).map((m, i) => `<div class="row"><span class="av">${ini(m.n)}</span><div class="g1"><b>${E(m.n)}</b><p>${E(m.m)}</p></div>${m.r ? '' : '<span class="dot"></span>'}</div>`).join('') : '<div class="empty">No messages yet.</div>'}</section>
@@ -48,6 +48,7 @@ DFC.ready.then(() => {
             const H = L('h'); return `<form class="card fm" data-f="h"><h3>Add hero photos</h3>${imgF.replace('name="file"', 'name="file" multiple')}<div class="acts"><button class="btn">Add</button><button type="button" class="btn g" data-a="reseth">Reset to default</button></div></form>
  <section class="card"><h3>Hero photos (${H.length})</h3><div class="imgs">${H.map((u, i) => `<div ${bg(u)}><button data-a="delh" data-i="${i}" aria-label="Remove">✕</button></div>`).join('')}</div></section>`
         },
+        library() { return DFCLibrary.view() },
         profile() {
             const a = DFC.admin(); return `<div class="three"><section class="card" style="text-align:center"><span class="av big" style="margin:auto">${ini(a.name)}</span><h3 style="margin-top:12px">${E(a.name)}</h3><p class="mute">${E(a.role)}</p></section>
  <form class="card fm" data-f="p"><h3>Edit profile</h3><div class="c2"><label>Name<input name="name" value="${E(a.name)}" required></label><label>Role<input name="role" value="${E(a.role)}"></label></div>
@@ -76,8 +77,9 @@ DFC.ready.then(() => {
     }
     function enter() { const on = ses.get(); $('#login').hidden = on; $('#app').hidden = !on; if (on) render() }
     document.addEventListener('click', e => {
+        const lb = e.target.closest('[data-l]'); if (lb) { DFCLibrary.click(lb); return render() }
         const t = e.target.closest('[data-v],[data-a]'); if (!t) return;
-        if (t.dataset.v) { view = t.dataset.v; sel = null; ed = null; $('#side').classList.remove('open'); return render() }
+        if (t.dataset.v) { view = t.dataset.v; sel = null; ed = null; DFCLibrary.reset(); $('#side').classList.remove('open'); return render() }
         const a = t.dataset.a, i = +t.dataset.i, ask = m => confirm(m);
         if (a === 'test') { DFC.test().then(toast); return }
         if (a === 'findall') { findAll(t); return }
@@ -98,6 +100,7 @@ DFC.ready.then(() => {
         e.preventDefault(); const f = e.target;
         if (f.id === 'lf') { const a = DFC.admin(); if ((f.u.value.trim() === a.user || (a.email && f.u.value.trim().toLowerCase() === a.email.toLowerCase())) && f.p.value === a.pass) { ses.set(true); f.reset(); $('#le').textContent = ''; return enter() } return $('#le').textContent = 'Wrong username or password.' }
         const k = f.dataset.f;
+        if (k && k.startsWith('lib-')) { if (await DFCLibrary.submit(f)) render(); return }
         if (k === 'm') { const M = L('m'); M.unshift({ n: f.n.value, e: f.e.value, p: f.p.value, r: f.r.value, s: 'active', t: Date.now() }); W('m', M); toast('Member added') }
         if (k === 'u' || k === 'a') {
             const x = L(k), old = ed !== null ? x[ed] : {}, o = k === 'u' ? { t: f.t.value, d: f.d.value } : { t: f.t.value, g: f.g.value }; o.i = await getImg(f, old.i);

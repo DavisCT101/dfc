@@ -87,24 +87,8 @@ DFC.ready.then(() => {
   }
 
   /* ==================== covers ==================== */
-  function coverUrlFor(book) {
-    // page-1 images are pre-generated into assets/books/book-covers (scripts/generate-covers.js)
-    if (book.pdf) return `${getBase()}/api/book?action=book-page&pdf=${encodeURIComponent(book.pdf)}&page=1&w=600`;
-    return `${getBase()}/api/book-cover?t=${encodeURIComponent(book.t)}&a=${encodeURIComponent(book.a || '')}`;
-  }
   function onlineCoverUrl(book) {
     return `${getBase()}/api/book-cover?t=${encodeURIComponent(book.t)}&a=${encodeURIComponent(book.a || '')}`;
-  }
-
-  function hydrateMissingCovers() {
-    document.querySelectorAll('img[data-pdf-cover]').forEach(img => {
-      if (img.dataset.loaded) return;
-      img.dataset.loaded = '1';
-      const book = E.find(x => x.id === img.dataset.pdfCover);
-      if (!book) return;
-      img.onerror = () => { img.onerror = null; img.src = onlineCoverUrl(book); };
-      img.src = coverUrlFor(book);
-    });
   }
 
   /* ==================== search, tag filter & tabs ==================== */
@@ -146,12 +130,13 @@ DFC.ready.then(() => {
     const saved = isBookmarked(b.id);
     const p = progressOf(b.id);
     const label = p && p.pct ? 'Continue' : 'Read';
+    const pdf = b.pdf ? DFC.url(b.pdf) : '';
     return `
       <article class="book-card">
-        <div class="book-cover">
-          ${b.cover
-            ? `<img src="${esc(DFC.url(b.cover))}" alt="${esc(b.t)}" loading="lazy">`
-            : `<img data-pdf-cover="${esc(b.id)}" alt="${esc(b.t)}" loading="lazy">`}
+        <div class="book-cover pdf-cover" data-read="${esc(b.id)}" data-mode="pdf" title="Open the full PDF">
+          ${pdf
+            ? `<iframe class="pdf-embed" src="${esc(pdf)}#toolbar=0&view=FitH" loading="lazy" tabindex="-1" title="${esc(b.t)}"></iframe>`
+            : `<span class="pdf-missing">No PDF file</span>`}
           <span class="tag ${b.price ? 'price' : 'free'}">${b.price ? `KSh ${b.price}` : 'Free'}</span>
           <button class="bm-btn ${saved ? 'on' : ''}" data-bm="${esc(b.id)}" title="${saved ? 'Remove from My Shelf' : 'Save to My Shelf'}" aria-pressed="${saved}">${saved ? '★' : '☆'}</button>
         </div>
@@ -162,7 +147,7 @@ DFC.ready.then(() => {
           ${(b.tags || []).length ? `<div class="chip-row" style="margin:8px 0 0">${b.tags.map(t => `<span class="chip-btn">${esc(t)}</span>`).join('')}</div>` : ''}
           ${progBarHtml(b.id)}
           <div class="book-actions">
-            <button class="btn sm" data-read="${esc(b.id)}" data-mode="read">${label}</button>
+            <button class="btn sm" data-read="${esc(b.id)}" data-mode="pdf">${label}</button>
             <button class="btn sm ghost" data-read="${esc(b.id)}" data-mode="audio" title="Listen">🔊</button>
             <button class="btn sm ghost" data-dl="${esc(b.id)}" title="Download PDF">⬇</button>
           </div>
@@ -214,7 +199,6 @@ DFC.ready.then(() => {
   function renderEbooks() {
     const eb = E.filter(b => hit(b) && tagHit(b));
     $('#ebGrid').innerHTML = eb.length ? eb.map(ebookCard).join('') : '<div class="empty">No ebooks match.</div>';
-    hydrateMissingCovers();
   }
 
   function renderMarket() {
@@ -231,7 +215,7 @@ DFC.ready.then(() => {
           <h3>${esc(b.t)}</h3>
           <p class="by">by ${esc(b.a || 'Unknown')}</p>
           <p class="desc">${esc(b.desc || '')}</p>
-          <a class="btn sm wa" href="https://wa.me/${esc(b.wa || '')}?text=${encodeURIComponent('Hi, I want to order "' + b.t + '" from the DFC library.')}" target="_blank" rel="noopener">Order on WhatsApp</a>
+          <a class="btn sm wa" href="https://wa.me/${esc(b.wa || LIB.waOwner || '')}?text=${encodeURIComponent('Hi, I want to order "' + b.t + '" from the DFC library.')}" target="_blank" rel="noopener">Order on WhatsApp</a>
         </div>
       </article>`;
     }).join('') : '<div class="empty">No books for sale yet.</div>';
@@ -267,7 +251,6 @@ DFC.ready.then(() => {
       <div class="shelf-stat"><b>${avg}%</b><span>Average progress</span></div>`;
     const cards = local.map(ebookCard).join('') + bookmarksExt.map(extCard).join('');
     $('#shelfGrid').innerHTML = cards || '<div class="empty">Nothing saved yet. Tap the ☆ on any book card to add it to My Shelf.</div>';
-    hydrateMissingCovers();
   }
 
   function renderAll() {
@@ -303,6 +286,11 @@ DFC.ready.then(() => {
     });
   }
 
+  /* Reads a response as JSON without throwing when the server answered with an HTML page
+     (that happens when a preview server has no /api routes). */
+  const jsonOf = async r => { try { return JSON.parse(await r.text()); } catch { return null } };
+  const noApi = 'The book search service did not answer on this page. Start the local server with "npm start", or open the live site (dfcdancers.vercel.app).';
+
   async function runWebSearch() {
     const qVal = ($('#webQ').value || '').trim() || 'Christian Leadership';
     const src = $('#webSrc').value || 'all';
@@ -310,7 +298,8 @@ DFC.ready.then(() => {
     box.innerHTML = '<div class="empty">Searching Internet Archive, Open Library, Gutenberg &amp; Google Books…</div>';
     try {
       const r = await fetch(`${getBase()}/api/book-search?q=${encodeURIComponent(qVal)}&source=${encodeURIComponent(src)}`);
-      const j = await r.json();
+      const j = await jsonOf(r);
+      if (!j) throw new Error(noApi);
       if (!r.ok) throw new Error(j.error || 'Search failed');
       extResults = j.results || [];
       renderWebBooks();
@@ -432,7 +421,7 @@ DFC.ready.then(() => {
   /* ==================== reader ==================== */
   const THEMES = ['dark', 'sepia', 'light'];
   const SKELETON = '<div class="rd-skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
-  let themeIdx = 0, fontSize = 17;
+  let themeIdx = 0, fontSize = 16;
   let activeBook = null, pageNum = 1, totalPages = 0, progKey = '';
   let currentMode = 'read', currentParas = [], speechChunks = [], activeChunkIdx = -1;
   let audioEl = null, audioRunId = 0, audioStatus = 'idle';
@@ -529,12 +518,14 @@ DFC.ready.then(() => {
     let data;
     if (serverTextOk) {
       const r = await fetch(`${getBase()}/api/book?action=book-text&pdf=${encodeURIComponent(bookObj.data.pdf)}&page=${page}`);
-      if (r.status === 501) {
-        serverTextOk = false;
+      if (r.status === 501 || r.status === 400 || r.status === 404) {
+        serverTextOk = false;   // the server cannot open this file — read it in the browser instead
         data = await clientPageText(bookObj, page);
+      } else if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        throw new Error(j.error || 'Could not read this page.');
       } else {
         const j = await r.json();
-        if (!r.ok) throw new Error(j.error || 'Could not read this page.');
         data = {
           page: j.page, totalPages: j.totalPages,
           paragraphs: j.paragraphs || [],
@@ -579,7 +570,7 @@ DFC.ready.then(() => {
     try {
       const r = await fetch(pageImageUrl(bookObj, page, w));
       const ct = r.headers.get('content-type') || '';
-      if (r.status === 501) { serverImgOk = false; return null; }
+      if (r.status === 501 || r.status === 400 || r.status === 404) { serverImgOk = false; return null; }
       if (!r.ok || !ct.includes('image')) return null;
       const u = URL.createObjectURL(await r.blob());
       cacheSet(imgCache, key, u, MAX_IMG_CACHE, true);
@@ -741,10 +732,17 @@ DFC.ready.then(() => {
     });
   }
 
-  /* ---------- PDF view (server-rendered page image, pdf.js only as fallback) ---------- */
+  /* ---------- PDF view: server-rendered page → client pdf.js → the real PDF file ---------- */
   async function renderPdfPageView(n) {
     const box = $('#rdPages');
     if (!activeBook || activeBook.kind !== 'local') { box.innerHTML = '<div class="rd-notice">PDF View is available for DFC vault books only.</div>'; return; }
+    const url = DFC.url(activeBook.data.pdf);
+    const showRealPdf = () => {
+      if (pageNum !== n || currentMode !== 'pdf' || !activeBook) return;
+      box.innerHTML = url
+        ? `<iframe class="rd-pdf-frame" src="${esc(url)}#page=${esc(String(n))}" title="${esc(activeBook.data.t)}"></iframe>`
+        : '<div class="rd-notice">This book has no PDF file attached.</div>';
+    };
     box.innerHTML = SKELETON;
     const src = await ensurePageImage(activeBook, n, 1200);
     if (src) {
@@ -762,16 +760,19 @@ DFC.ready.then(() => {
       box.innerHTML = '';
       box.appendChild(c);
     } catch {
-      if (currentMode === 'pdf') box.innerHTML = '<div class="rd-notice">Page preview unavailable.</div>';
+      showRealPdf();   // last resort: let the browser show the actual PDF file
     }
   }
 
   function setReaderMode(mode) {
     currentMode = mode;
     $('#rdModes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
-    $('#rdTextPane').hidden = mode !== 'read';
+    const showText = mode === 'read' || mode === 'audio';   // Audio keeps the full text on screen, exactly like Read
+    $('#rdTextPane').hidden = !showText;
     $('#rdAudioPane').hidden = mode !== 'audio';
     $('#rdPages').hidden = mode !== 'pdf';
+    $('#reader').classList.toggle('audio-on', mode === 'audio');
+    closeAudioOptions();
     if (mode === 'pdf') renderPdfPageView(pageNum);
     if (mode === 'audio' && audioStatus === 'idle' && speechChunks.length) speakChunkAt(0);
   }
@@ -784,11 +785,9 @@ DFC.ready.then(() => {
     document.body.style.overflow = 'hidden';
 
     const isLocal = bookObj.kind === 'local';
+    if (isLocal && mode === 'read') mode = 'pdf';   // DFC vault books open in PDF view by default
     const title = isLocal ? bookObj.data.t : bookObj.data.title;
-    const author = isLocal ? (bookObj.data.a || 'DFC Vault') : (bookObj.data.author || 'Unknown');
     $('#rdTitle').textContent = title;
-    $('#auBookTitle').textContent = title;
-    $('#auBookMeta').textContent = author;
     $('#rdPdfModeBtn').hidden = !isLocal;
 
     progKey = 'dfc_prog_' + bookObj.data.id + '_' + uid;
@@ -871,7 +870,6 @@ DFC.ready.then(() => {
     $('#auPlayBtn').textContent = audioStatus === 'loading' ? 'Loading Voice…' : audioStatus === 'playing' ? '❚❚ Pause' : audioStatus === 'paused' ? '▶ Resume' : '▶ Listen Now';
     $('#auStopBtn').hidden = audioStatus === 'idle';
     $('#auStatus').textContent = audioStatus === 'loading' ? 'Synthesizing HD Audio…' : audioStatus === 'playing' ? 'Now Reading · HD Neural Voice' : audioStatus === 'paused' ? 'Paused' : 'Ready · HD Neural Voice';
-    $('#auTranscript').textContent = (activePara >= 0 ? currentParas[activePara] : currentParas[0]) || 'No readable text on this page.';
   }
 
   async function speakChunkAt(idx) {
@@ -950,8 +948,46 @@ DFC.ready.then(() => {
     else if (audioStatus === 'idle' && speechChunks.length) speakChunkAt(activeChunkIdx >= 0 ? activeChunkIdx : 0);
   };
   $('#auStopBtn').onclick = stopAudio;
-  $('#auPrevPara').onclick = () => { const cur = speechChunks[activeChunkIdx]?.paraIdx ?? 0; const f = speechChunks.findIndex(c => c.paraIdx === Math.max(0, cur - 1)); if (f >= 0) speakChunkAt(f); };
-  $('#auNextPara').onclick = () => { const cur = speechChunks[activeChunkIdx]?.paraIdx ?? 0; const f = speechChunks.findIndex(c => c.paraIdx === Math.min(currentParas.length - 1, cur + 1)); if (f >= 0) speakChunkAt(f); };
+
+  /* Voice options live behind the gear in the transport bar, so the text keeps the whole screen. */
+  function closeAudioOptions() {
+    const p = $('#auOptions');
+    if (p && !p.hidden) { p.hidden = true; $('#auGear').setAttribute('aria-expanded', 'false'); }
+  }
+  $('#auGear').onclick = e => {
+    e.stopPropagation();
+    const p = $('#auOptions');
+    p.hidden = !p.hidden;
+    $('#auGear').setAttribute('aria-expanded', String(!p.hidden));
+  };
+  document.addEventListener('click', e => {
+    const p = $('#auOptions');
+    if (p && !p.hidden && e.target && !e.target.closest('.audio-opts')) closeAudioOptions();
+  });
+
+  /* Passage hopping crosses pages — the page nav is hidden in Audio mode, so Prev/Next Passage
+     step into the neighbouring page when the current one runs out. */
+  async function speakPassageOnPage(page, where) {
+    if (page < 1 || (totalPages > 0 && page > totalPages)) return;
+    await showReaderPage(page, { keepAudio: true });
+    if (!speechChunks.length) return;
+    if (where === 'first') { speakChunkAt(0); return; }
+    const lastPara = Math.max(0, currentParas.length - 1);
+    const f = speechChunks.findIndex(c => c.paraIdx === lastPara);
+    speakChunkAt(f >= 0 ? f : speechChunks.length - 1);
+  }
+  $('#auPrevPara').onclick = () => {
+    const cur = speechChunks[activeChunkIdx]?.paraIdx ?? 0;
+    if (cur <= 0) { speakPassageOnPage(pageNum - 1, 'last'); return; }
+    const f = speechChunks.findIndex(c => c.paraIdx === cur - 1);
+    if (f >= 0) speakChunkAt(f);
+  };
+  $('#auNextPara').onclick = () => {
+    const cur = speechChunks[activeChunkIdx]?.paraIdx ?? 0;
+    if (cur >= Math.max(0, currentParas.length - 1)) { speakPassageOnPage(pageNum + 1, 'first'); return; }
+    const f = speechChunks.findIndex(c => c.paraIdx === cur + 1);
+    if (f >= 0) speakChunkAt(f);
+  };
   $('#auRate').onchange = () => { if (audioStatus === 'playing' && activeChunkIdx >= 0) speakChunkAt(activeChunkIdx); };
   $('#auVoice').onchange = () => { if (audioStatus === 'playing' && activeChunkIdx >= 0) speakChunkAt(activeChunkIdx); };
 
@@ -982,7 +1018,8 @@ DFC.ready.then(() => {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ bookId: borrowBook.id, name, email, phone, userId: user.id })
       });
-      const j = await r.json();
+      const j = await jsonOf(r);
+      if (!j) throw new Error('The borrow service did not answer on this page. Try again on the live site.');
       if (!r.ok) throw new Error(j.error || 'Request failed');
       $('#bmMsg').textContent = '✅ Request sent. Admin will confirm and set a return date.';
       setTimeout(() => $('#borrowModal').hidden = true, 1800);

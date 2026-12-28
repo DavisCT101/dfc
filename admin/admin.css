@@ -484,3 +484,9 @@ form.fm {
   background: #1a1200;
   color: var(--amber);
 }
+
+.thumb.bk {
+  width: 48px;
+  height: 66px;
+  border-radius: 8px;
+}

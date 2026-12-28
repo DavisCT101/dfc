@@ -126,6 +126,26 @@
   object-position: center top;
   display: block;
 }
+/* the card shows the real PDF file from assets/books instead of a cover image */
+.book-cover .pdf-embed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+  pointer-events: none; /* the page keeps scrolling; a tap opens the full PDF */
+}
+.pdf-missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  text-align: center;
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.72);
+}
 .tag {
   position: absolute;
   top: 10px;
@@ -342,9 +362,10 @@
 }
 .reader-sheet {
   width: min(740px, 100%);
-  line-height: 1.78;
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 17px;
+  font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-style: normal;
+  font-size: 16px;
+  line-height: 1.55;
 }
 .rd-para {
   margin: 0 0 1em;
@@ -376,71 +397,64 @@
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
 }
 
-/* Audio studio pane */
-.reader-audio-pane {
-  flex: 1;
-  overflow-y: auto;
-  display: grid;
-  place-items: center;
-  padding: 24px 16px;
-  background: radial-gradient(circle at top, rgba(122, 31, 43, 0.28), transparent 60%), #141112;
+/* Audio: the reading pane stays full-screen, the transport bar is pinned to the bottom */
+.audio-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: rgba(21, 17, 19, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(245, 163, 10, 0.35);
+  box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.45);
 }
-.audio-card {
-  width: min(640px, 100%);
-  padding: 26px;
-  border-radius: 20px;
-  background: #1c1719;
-  border: 1px solid rgba(245, 163, 10, 0.35);
-  text-align: center;
+.audio-bar[hidden] {
+  display: none;
 }
 .audio-badge {
-  display: inline-block;
+  flex: 0 0 auto;
   padding: 4px 12px;
   border-radius: 999px;
   background: rgba(245, 163, 10, 0.16);
   color: var(--amber);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
-}
-.audio-card h2 {
-  margin: 10px 0 4px;
-  font-size: 1.35rem;
-}
-.audio-sub {
-  color: #cfc6c8;
-  font-size: 0.86rem;
-  margin: 0;
-}
-.audio-transcript {
-  margin-top: 16px;
-  padding: 16px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  text-align: left;
-  max-height: 220px;
-  overflow-y: auto;
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 1.03rem;
-  line-height: 1.65;
+  white-space: nowrap;
 }
 .audio-controls {
+  flex: 1 1 auto;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin-top: 18px;
+}
+.audio-opts {
+  position: relative;
+  flex: 0 0 auto;
 }
 .audio-options {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  width: min(340px, calc(100vw - 32px));
+  display: grid;
   gap: 12px;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  padding: 16px;
+  border-radius: 16px;
+  background: #1c1719;
+  border: 1px solid rgba(245, 163, 10, 0.35);
   text-align: left;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+.audio-options[hidden] {
+  display: none;
 }
 .audio-options label {
   display: grid;
@@ -465,6 +479,13 @@
   padding: 12px;
   background: #151113;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+/* Audio mode: text runs full-screen, the transport bar floats over the bottom of it */
+#reader.audio-on .reader-pages {
+  padding-bottom: 104px;
+}
+#reader.audio-on .reader-nav {
+  display: none;
 }
 
 /* modal & toast */
@@ -803,7 +824,7 @@
   cursor: default;
 }
 
-/* PDF view pane (server-rendered page images) */
+/* PDF view pane (server-rendered page images, the real PDF file as the fallback) */
 #rdPages img {
   max-width: 100%;
   height: auto;
@@ -812,6 +833,37 @@
   background: #fff;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
 }
+#rdPages .rd-pdf-frame {
+  width: min(940px, 100%);
+  height: 100%;
+  min-height: 60vh;
+  align-self: stretch;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
 #rdPages .rd-skeleton {
   width: min(740px, 100%);
+}
+
+/* Audio transport on small screens: controls stay centered, status pill steps aside */
+@media (max-width: 680px) {
+  .audio-bar {
+    gap: 8px;
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .audio-badge {
+    display: none;
+  }
+  .audio-controls {
+    gap: 6px;
+  }
+  .audio-controls .rbtn {
+    padding: 7px 10px;
+    font-size: 0.76rem;
+  }
+  #reader.audio-on .reader-pages {
+    padding-bottom: 92px;
+  }
 }

@@ -515,27 +515,12 @@
     "waOwner": "254712345678",
     "ebooks": [
       {
-        "id": "eb1",
-        "t": "Let the Nations Be Glad!",
-        "a": "John Piper",
-        "desc": "The supremacy of God in missions.",
-        "cover": "",
-        "pdf": "/assets/books/John_Piper_Let_the_Nations_Be_Glad!_The_Supremacy_of_God_in_Missions.pdf",
-        "pages": 0,
-        "price": 0,
-        "tags": [
-          "missions",
-          "worship"
-        ],
-        "added": "2026-01-15"
-      },
-      {
         "id": "eb2",
         "t": "Lectures on Revival",
         "a": "Charles Finney",
         "desc": "",
         "cover": "",
-        "pdf": "/assets/books/lectures-on-revival-finney.pdf",
+        "pdf": "assets/books/lectures-on-revival-finney.pdf",
         "pages": 0,
         "price": 0,
         "tags": [
@@ -549,7 +534,7 @@
         "a": "Dustin Willis",
         "desc": "",
         "cover": "",
-        "pdf": "/assets/books/life-on-mission-joining-the-everyday-mission-of-god-dustin-willis.pdf",
+        "pdf": "assets/books/life-on-mission-joining-the-everyday-mission-of-god-dustin-willis.pdf",
         "pages": 0,
         "price": 0,
         "tags": [
@@ -563,7 +548,7 @@
         "a": "Erwin W. Lutzer",
         "desc": "",
         "cover": "",
-        "pdf": "/assets/books/lord-change-my-attitude-before-its-too-late-lutzer-erwin-w-macdonald.pdf",
+        "pdf": "assets/books/lord-change-my-attitude-before-its-too-late-lutzer-erwin-w-macdonald.pdf",
         "pages": 0,
         "price": 0,
         "tags": [
@@ -575,10 +560,10 @@
       {
         "id": "eb5",
         "t": "Radical Gratitude",
-        "a": "Unknown",
+        "a": "",
         "desc": "",
         "cover": "",
-        "pdf": "/assets/books/radical-gratitude-discovering-joy-through-everyday-thankfulness.pdf",
+        "pdf": "assets/books/radical-gratitude-discovering-joy-through-everyday-thankfulness.pdf",
         "pages": 0,
         "price": 0,
         "tags": [
@@ -592,11 +577,11 @@
         "a": "Robert Greene",
         "desc": "",
         "cover": "",
-        "pdf": "/assets/books/the-48-laws-of-power-robert-greene-1.pdf",
+        "pdf": "assets/books/the-48-laws-of-power-robert-greene-1.pdf",
         "pages": 0,
         "price": 0,
         "tags": [
-          "secular"
+          "leadership"
         ],
         "added": "2026-01-15"
       },
@@ -606,12 +591,11 @@
         "a": "Watchman Nee",
         "desc": "",
         "cover": "",
-        "pdf": "/assets/books/the-spiritual-man-watchman-nee-261127-220857.pdf",
+        "pdf": "assets/books/the-spiritual-man-watchman-nee-261127-220857.pdf",
         "pages": 0,
         "price": 0,
         "tags": [
-          "classic",
-          "spirit"
+          "spiritual growth"
         ],
         "added": "2026-01-15"
       },
@@ -621,11 +605,12 @@
         "a": "Robin Sharma",
         "desc": "",
         "cover": "",
-        "pdf": "/assets/books/the-5-am-club.pdf",
+        "pdf": "assets/books/the-5-am-club.pdf",
         "pages": 0,
         "price": 0,
         "tags": [
-          "productivity"
+          "growth",
+          "leadership"
         ],
         "added": "2026-01-15"
       },
@@ -635,22 +620,21 @@
         "a": "Craig Ott",
         "desc": "",
         "cover": "",
-        "pdf": "/assets/books/the-church-on-mission-ott-craig-z-library-sk-1lib-sk-z-lib-sk.pdf",
+        "pdf": "assets/books/the-church-on-mission-ott-craig-z-library-sk-1lib-sk-z-lib-sk.pdf",
         "pages": 0,
         "price": 0,
         "tags": [
-          "missions",
-          "church"
+          "missions"
         ],
         "added": "2026-01-15"
       },
       {
         "id": "eb10",
         "t": "The Grumbler's Guide to Giving Thanks",
-        "a": "Unknown",
+        "a": "",
         "desc": "",
         "cover": "",
-        "pdf": "/assets/books/the-grumblers-guide-to-giving-thanks-reclaiming-the-gifts-of-a-lost.pdf",
+        "pdf": "assets/books/the-grumblers-guide-to-giving-thanks-reclaiming-the-gifts-of-a-lost.pdf",
         "pages": 0,
         "price": 0,
         "tags": [
@@ -664,14 +648,140 @@
         "a": "Rick Warren",
         "desc": "",
         "cover": "",
-        "pdf": "/assets/books/the-purpose-driven-church-growth-without-compromising-your-message.pdf",
+        "pdf": "assets/books/the-purpose-driven-church-growth-without-compromising-your-message.pdf",
         "pages": 0,
         "price": 0,
         "tags": [
           "church",
-          "growth"
+          "missions"
         ],
         "added": "2026-01-15"
+      },
+      {
+        "id": "eb17980990429890",
+        "t": "365 Devotions for a Thankful Heart",
+        "a": "Zondervan",
+        "desc": "",
+        "cover": "",
+        "pdf": "assets/books/365_Devotions_for_a_Thankful_Heart_Zondervan_z_library_sk_1lib.pdf",
+        "tags": [
+          "devotional",
+          "gratitude"
+        ],
+        "price": 0
+      },
+      {
+        "id": "eb17980990429921",
+        "t": "5 Classic Christian Biographies: Life of David Brainerd",
+        "a": "",
+        "desc": "",
+        "cover": "",
+        "pdf": "assets/books/5_Classic_Christian_Biographies_Life_of_David_Brainerd_Biography.pdf",
+        "tags": [
+          "biography",
+          "missions"
+        ],
+        "price": 0
+      },
+      {
+        "id": "eb17981002502880",
+        "t": "Choosing Gratitude: Your Journey to a Joyful Heart",
+        "a": "Nancy Leigh DeMoss",
+        "desc": "",
+        "cover": "",
+        "pdf": "assets/books/Choosing Gratitude_ Your Journe - Nancy Leigh DeMoss.pdf",
+        "tags": [
+          "gratitude"
+        ],
+        "price": 0
+      },
+      {
+        "id": "eb17981002502891",
+        "t": "Daring Greatly",
+        "a": "Brené Brown",
+        "desc": "",
+        "cover": "",
+        "pdf": "assets/books/Daring Greatly - Brene Brown.pdf",
+        "tags": [
+          "growth",
+          "leadership"
+        ],
+        "price": 0
+      },
+      {
+        "id": "eb17981002502912",
+        "t": "Eat That Frog!",
+        "a": "Brian Tracy",
+        "desc": "",
+        "cover": "",
+        "pdf": "assets/books/Eat That Frog 21 Great Ways to Stop Procrastinating and Get More Done in Less Time ( PDFDrive ).pdf",
+        "tags": [
+          "productivity",
+          "growth"
+        ],
+        "price": 0
+      },
+      {
+        "id": "eb17981002502923",
+        "t": "Four Views on the Church's Mission",
+        "a": "Scott Duvall, Craig Van Gelder",
+        "desc": "",
+        "cover": "",
+        "pdf": "assets/books/Four_Views_on_the_Churchs_Mission_Counterpoints_Bible_and_Theology.pdf",
+        "tags": [
+          "missions"
+        ],
+        "price": 0
+      },
+      {
+        "id": "eb17981002502924",
+        "t": "Growing in Gratitude",
+        "a": "Mary Mohler",
+        "desc": "",
+        "cover": "",
+        "pdf": "assets/books/Growing in Gratitude (Mary Mohler) (Z-Library).pdf",
+        "tags": [
+          "gratitude"
+        ],
+        "price": 0
+      },
+      {
+        "id": "eb17981002502945",
+        "t": "Jesus, the Church and the Mission of God",
+        "a": "",
+        "desc": "",
+        "cover": "",
+        "pdf": "assets/books/Jesus_the_Church_and_the_Mission_of_God_A_Biblical_Theology_of.pdf",
+        "tags": [
+          "missions"
+        ],
+        "price": 0
+      },
+      {
+        "id": "eb17981002502956",
+        "t": "Let the Nations Be Glad!",
+        "a": "John Piper",
+        "desc": "",
+        "cover": "",
+        "pdf": "assets/books/John_Piper_Let_the_Nations_Be_Glad_The_Supremacy_of_God_in_Missions.pdf",
+        "tags": [
+          "missions",
+          "worship"
+        ],
+        "price": 0
+      },
+      {
+        "id": "eb17981002502967",
+        "t": "How to Win Friends and Influence People",
+        "a": "Dale Carnegie",
+        "desc": "",
+        "cover": "",
+        "pdf": "assets/books/how-to-win-friends-and-influence-people_261201_155346.pdf",
+        "tags": [
+          "growth",
+          "leadership"
+        ],
+        "price": 0
       }
     ],
     "market": [],
