@@ -91,6 +91,74 @@ DFC.ready.then(() => {
     return `${getBase()}/api/book-cover?t=${encodeURIComponent(book.t)}&a=${encodeURIComponent(book.a || '')}`;
   }
 
+  /* Ebook covers are pictures, not PDF iframes (phones can't draw a PDF inside a page).
+     Order: admin's cover image -> server render of page 1 -> pdf.js render -> title card. */
+  const thumbs = new Map();   // pdf path -> picture URL, so re-renders are instant
+  let thumbQueue = Promise.resolve();
+
+  function coverHtml(src, title, pdf) {
+    return `<span class="cover-fallback">${esc(title)}</span>
+          <img class="cover-img"${src ? ` src="${esc(src)}"` : ''}${pdf ? ` data-pdf="${esc(pdf)}"` : ''} alt="" loading="lazy">`;
+  }
+
+  function ebookCover(b) {
+    if (b.cover) return coverHtml(DFC.url(b.cover), b.t, b.pdf);
+    if (thumbs.has(b.pdf)) return coverHtml(thumbs.get(b.pdf), b.t);
+    return coverHtml('', b.t, b.pdf);
+  }
+
+  async function drawFirstPage(path) {
+    const lib = await ensurePdfJs();
+    // download only what page 1 needs, not the whole book
+    const task = lib.getDocument({ url: DFC.url(path), disableAutoFetch: true, disableStream: true });
+    try {
+      const page = await (await task.promise).getPage(1);
+      const vp = page.getViewport({ scale: 420 / page.getViewport({ scale: 1 }).width });
+      const c = document.createElement('canvas');
+      c.width = vp.width; c.height = vp.height;
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      return c.toDataURL('image/jpeg', 0.82);
+    } finally {
+      task.destroy();
+    }
+  }
+
+  function renderThumb(img) {
+    const path = img.dataset.pdf;
+    delete img.dataset.pdf;
+    thumbQueue = thumbQueue.then(async () => {   // one at a time: kinder to phone memory
+      try {
+        if (!thumbs.has(path)) thumbs.set(path, await drawFirstPage(path));
+        img.hidden = false;
+        img.src = thumbs.get(path);
+      } catch {
+        img.hidden = true;                       // the title card underneath stays
+      }
+    });
+  }
+
+  function loadThumb(img) {
+    const path = img.dataset.pdf;
+    if (!path) return;
+    if (thumbs.has(path)) { delete img.dataset.pdf; img.src = thumbs.get(path); return; }
+    img.onerror = () => { img.onerror = () => { img.hidden = true; }; img.dataset.pdf = path; renderThumb(img); };
+    img.src = `${getBase()}/api/book?action=book-page&pdf=${encodeURIComponent(path)}&page=1&w=420`;
+  }
+
+  const thumbWatcher = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    thumbWatcher.unobserve(e.target);
+    loadThumb(e.target);
+  }), { rootMargin: '300px' });
+
+  function watchCovers() {
+    document.querySelectorAll('.cover-img').forEach(img => {
+      if (img.dataset.pdf && !img.getAttribute('src')) thumbWatcher.observe(img);
+      else if (!img.dataset.pdf) img.onerror = () => { img.hidden = true; };
+      else img.onerror = () => { img.onerror = () => { img.hidden = true; }; renderThumb(img); }; // broken admin cover
+    });
+  }
+
   /* ==================== search, tag filter & tabs ==================== */
   let q = '', activeTag = 'all';
   let extResults = [];
@@ -116,13 +184,32 @@ DFC.ready.then(() => {
   };
 
   /* ==================== card templates ==================== */
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const ICON_AUDIO = svg('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 14h3v6H6a2 2 0 0 1-2-2zM20 14h-3v6h1a2 2 0 0 0 2-2z"/>');
+  const ICON_DL = svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>');
+
+  const stroke = d => svg(d);
+  const ICON = {
+    back: stroke('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+    theme: stroke('<circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 8h6M12 12h8M12 16h6"/>'),
+    download: stroke('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
+    play: stroke('<path class="solid" d="M8 5l11 7-11 7z"/>'),
+    pause: stroke('<path d="M9 5v14M15 5v14"/>'),
+    stop: stroke('<rect class="solid" x="7" y="7" width="10" height="10" rx="2"/>'),
+    prev: stroke('<path d="M6 5v14M18 6l-8 6 8 6z"/>'),
+    next: stroke('<path d="M18 5v14M6 6l8 6-8 6z"/>'),
+    voice: stroke('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
+    left: stroke('<path d="M15 6l-6 6 6 6"/>'),
+    right: stroke('<path d="M9 6l6 6-6 6"/>')
+  };
+
   function progBarHtml(id) {
     const p = progressOf(id);
     if (!p || !p.pct) return '';
     return `
-      <div class="prog">
-        <div class="prog-top"><span>Reading progress</span><span>${p.pct}%</span></div>
+      <div class="prog" title="Reading progress">
         <div class="prog-track"><i class="prog-fill" style="width:${p.pct}%"></i></div>
+        <span>${p.pct}%</span>
       </div>`;
   }
 
@@ -130,26 +217,23 @@ DFC.ready.then(() => {
     const saved = isBookmarked(b.id);
     const p = progressOf(b.id);
     const label = p && p.pct ? 'Continue' : 'Read';
-    const pdf = b.pdf ? DFC.url(b.pdf) : '';
     return `
       <article class="book-card">
         <div class="book-cover pdf-cover" data-read="${esc(b.id)}" data-mode="pdf" title="Open the full PDF">
-          ${pdf
-            ? `<iframe class="pdf-embed" src="${esc(pdf)}#toolbar=0&view=FitH" loading="lazy" tabindex="-1" title="${esc(b.t)}"></iframe>`
-            : `<span class="pdf-missing">No PDF file</span>`}
+          ${b.pdf ? ebookCover(b) : `<span class="pdf-missing">No PDF file</span>`}
           <span class="tag ${b.price ? 'price' : 'free'}">${b.price ? `KSh ${b.price}` : 'Free'}</span>
           <button class="bm-btn ${saved ? 'on' : ''}" data-bm="${esc(b.id)}" title="${saved ? 'Remove from My Shelf' : 'Save to My Shelf'}" aria-pressed="${saved}">${saved ? '★' : '☆'}</button>
         </div>
         <div class="book-body">
-          <h3>${esc(b.t)}</h3>
+          <h3 title="${esc(b.t)}">${esc(b.t)}</h3>
           <p class="by">by ${esc(b.a || 'Unknown')}</p>
           <p class="desc">${esc(b.desc || '')}</p>
-          ${(b.tags || []).length ? `<div class="chip-row" style="margin:8px 0 0">${b.tags.map(t => `<span class="chip-btn">${esc(t)}</span>`).join('')}</div>` : ''}
+          ${(b.tags || []).length ? `<p class="topics">${b.tags.map(esc).join(' · ')}</p>` : ''}
           ${progBarHtml(b.id)}
           <div class="book-actions">
             <button class="btn sm" data-read="${esc(b.id)}" data-mode="pdf">${label}</button>
-            <button class="btn sm ghost" data-read="${esc(b.id)}" data-mode="audio" title="Listen">🔊</button>
-            <button class="btn sm ghost" data-dl="${esc(b.id)}" title="Download PDF">⬇</button>
+            <button class="btn sm ghost" data-read="${esc(b.id)}" data-mode="audio" title="Listen" aria-label="Listen">${ICON_AUDIO}</button>
+            <button class="btn sm ghost" data-dl="${esc(b.id)}" title="Download PDF" aria-label="Download PDF">${ICON_DL}</button>
           </div>
         </div>
       </article>`;
@@ -160,20 +244,19 @@ DFC.ready.then(() => {
     const saved = isBookmarked(b.id);
     return `
       <article class="book-card">
-        <div class="book-cover">
-          ${b.cover ? `<img src="${esc(b.cover)}" alt="${esc(b.title)}" loading="lazy">` : ''}
+        <div class="book-cover" data-info="${esc(tok)}" title="Book details">
+          ${coverHtml(b.cover || '', b.title)}
           <span class="tag ${b.hasFullText ? 'free' : ''}">${esc(b.hasFullText ? 'Full Book + Audio' : b.sourceLabel)}</span>
           <button class="bm-btn ${saved ? 'on' : ''}" data-bm-ext="${esc(tok)}" title="${saved ? 'Remove from My Shelf' : 'Save to My Shelf'}" aria-pressed="${saved}">${saved ? '★' : '☆'}</button>
         </div>
         <div class="book-body">
-          <h3>${esc(b.title)}</h3>
+          <h3 data-info="${esc(tok)}" title="${esc(b.title)}">${esc(b.title)}</h3>
           <p class="by">${esc(b.author || 'Unknown')}</p>
           <p class="desc">${esc(b.description || b.license || '')}</p>
           <div class="book-actions">
             <button class="btn sm" data-ext="${esc(tok)}" data-mode="read">${b.hasFullText ? 'Read' : 'Preview'}</button>
-            <button class="btn sm ghost" data-ext="${esc(tok)}" data-mode="audio" title="Listen">🔊</button>
-            <button class="btn sm ghost" data-info="${esc(tok)}" title="Book details">ℹ</button>
-            ${b.canDownload ? `<button class="btn sm ghost" data-ext-dl="${esc(tok)}" title="Download Locally">⬇</button>` : ''}
+            <button class="btn sm ghost" data-ext="${esc(tok)}" data-mode="audio" title="Listen" aria-label="Listen">${ICON_AUDIO}</button>
+            ${b.canDownload ? `<button class="btn sm ghost" data-ext-dl="${esc(tok)}" title="Download" aria-label="Download">${ICON_DL}</button>` : ''}
           </div>
         </div>
       </article>`;
@@ -199,6 +282,7 @@ DFC.ready.then(() => {
   function renderEbooks() {
     const eb = E.filter(b => hit(b) && tagHit(b));
     $('#ebGrid').innerHTML = eb.length ? eb.map(ebookCard).join('') : '<div class="empty">No ebooks match.</div>';
+    watchCovers();
   }
 
   function renderMarket() {
@@ -208,7 +292,7 @@ DFC.ready.then(() => {
       return `
       <article class="book-card market">
         <div class="book-cover">
-          <img src="${esc(cov)}" alt="${esc(b.t)}" loading="lazy">
+          ${coverHtml(cov, b.t)}
           <span class="tag price">${b.price ? `KSh ${b.price}` : 'Free'}</span>
         </div>
         <div class="book-body">
@@ -228,7 +312,7 @@ DFC.ready.then(() => {
       return `
       <article class="book-card">
         <div class="book-cover">
-          <img src="${esc(cov)}" alt="${esc(b.t)}" loading="lazy">
+          ${coverHtml(cov, b.t)}
           <span class="tag">${b.available} of ${b.copies} available</span>
         </div>
         <div class="book-body">
@@ -251,6 +335,7 @@ DFC.ready.then(() => {
       <div class="shelf-stat"><b>${avg}%</b><span>Average progress</span></div>`;
     const cards = local.map(ebookCard).join('') + bookmarksExt.map(extCard).join('');
     $('#shelfGrid').innerHTML = cards || '<div class="empty">Nothing saved yet. Tap the ☆ on any book card to add it to My Shelf.</div>';
+    watchCovers();
   }
 
   function renderAll() {
@@ -259,6 +344,7 @@ DFC.ready.then(() => {
     renderMarket();
     renderBorrow();
     renderShelf();
+    watchCovers();
   }
 
   /* ==================== discover: topic presets + search ==================== */
@@ -281,6 +367,7 @@ DFC.ready.then(() => {
     }
     box.innerHTML = list.map(extCard).join('');
     box._list = list;
+    watchCovers();
     $('#webTopics').querySelectorAll('[data-topic]').forEach(c => {
       c.classList.toggle('on', c.dataset.topic.toLowerCase() === ($('#webQ').value || '').trim().toLowerCase());
     });
@@ -628,10 +715,10 @@ DFC.ready.then(() => {
     const next = pageNum + 1;
     if (next > totalPages) return;
     if (activeBook.kind === 'local') {
-      fetchLocalText(activeBook, next).catch(() => {});
-      ensurePageImage(activeBook, next, 820).catch(() => {});
+      fetchLocalText(activeBook, next).catch(() => { });
+      ensurePageImage(activeBook, next, 820).catch(() => { });
     } else {
-      fetchExternalText(activeBook, next).catch(() => {});
+      fetchExternalText(activeBook, next).catch(() => { });
     }
   }
 
@@ -722,7 +809,7 @@ DFC.ready.then(() => {
   function applyFormats(formats) {
     if (!formats.length) return;
     const dlBox = $('#rdDlGroup');
-    dlBox.innerHTML = formats.map(f => `<button class="rbtn" data-fmt-dl="${esc(f)}">⬇ .${esc(String(f).toUpperCase())}</button>`).join('');
+    dlBox.innerHTML = formats.map(f => `<button class="rbtn" data-fmt-dl="${esc(f)}">Download ${esc(String(f).toUpperCase())}</button>`).join('');
     dlBox.querySelectorAll('[data-fmt-dl]').forEach(btn => {
       btn.onclick = () => downloadBlobFromUrl(`${getBase()}/api/book?action=book-download`, `${activeBook.data.title}.${btn.dataset.fmtDl}`, {
         method: 'POST',
@@ -796,10 +883,10 @@ DFC.ready.then(() => {
 
     const dlBox = $('#rdDlGroup');
     if (isLocal) {
-      dlBox.innerHTML = `<button class="rbtn" id="rdDlMain">⬇ Download PDF</button>`;
+      dlBox.innerHTML = `<button class="rbtn" id="rdDlMain">Download PDF</button>`;
       $('#rdDlMain').onclick = () => downloadBlobFromUrl(DFC.url(bookObj.data.pdf), `${title}.pdf`).catch(e => toast(e.message));
     } else {
-      dlBox.innerHTML = bookObj.data.canDownload ? `<button class="rbtn" id="rdDlMain">⬇ Download Locally</button>` : '';
+      dlBox.innerHTML = bookObj.data.canDownload ? `<button class="rbtn" id="rdDlMain">Download book</button>` : '';
       if ($('#rdDlMain')) $('#rdDlMain').onclick = () => downloadExternalBook(bookObj.data);
     }
 
@@ -867,7 +954,8 @@ DFC.ready.then(() => {
   function updateAudioUI() {
     const activePara = activeChunkIdx >= 0 ? (speechChunks[activeChunkIdx]?.paraIdx ?? -1) : -1;
     document.querySelectorAll('#rdSheet .rd-para').forEach((el, i) => el.classList.toggle('speaking', i === activePara));
-    $('#auPlayBtn').textContent = audioStatus === 'loading' ? 'Loading Voice…' : audioStatus === 'playing' ? '❚❚ Pause' : audioStatus === 'paused' ? '▶ Resume' : '▶ Listen Now';
+    const [icon, word] = audioStatus === 'loading' ? [ICON.play, 'Loading…'] : audioStatus === 'playing' ? [ICON.pause, 'Pause'] : audioStatus === 'paused' ? [ICON.play, 'Resume'] : [ICON.play, 'Listen'];
+    $('#auPlayBtn').innerHTML = `${icon}<span>${word}</span>`;
     $('#auStopBtn').hidden = audioStatus === 'idle';
     $('#auStatus').textContent = audioStatus === 'loading' ? 'Synthesizing HD Audio…' : audioStatus === 'playing' ? 'Now Reading · HD Neural Voice' : audioStatus === 'paused' ? 'Paused' : 'Ready · HD Neural Voice';
   }
@@ -903,7 +991,7 @@ DFC.ready.then(() => {
       if (runId !== audioRunId) return;
       audioStatus = 'playing';
       updateAudioUI();
-      if (idx + 1 < speechChunks.length) fetchNeuralUrl(speechChunks[idx + 1].text, voice, rate).catch(() => {});
+      if (idx + 1 < speechChunks.length) fetchNeuralUrl(speechChunks[idx + 1].text, voice, rate).catch(() => { });
     } catch {
       if (runId !== audioRunId || !('speechSynthesis' in window)) { stopAudio(); return; }
       audioStatus = 'playing';
@@ -913,6 +1001,35 @@ DFC.ready.then(() => {
       u.onend = () => { if (runId === audioRunId) speakChunkAt(idx + 1); };
       window.speechSynthesis.speak(u);
     }
+  }
+
+  /* ---------- reader chrome: icons + one download menu ---------- */
+  function dressReader() {
+    const set = (id, icon, label) => { const el = $(id); el.innerHTML = icon; el.title = label; el.setAttribute('aria-label', label); };
+    set('#rdBack', ICON.back, 'Close book');
+    set('#rdThemeBtn', ICON.theme, 'Change page colour');
+    set('#auPrevPara', ICON.prev, 'Previous passage');
+    set('#auNextPara', ICON.next, 'Next passage');
+    set('#auStopBtn', ICON.stop, 'Stop');
+    set('#auGear', ICON.voice, 'Voice and speed');
+    $('#rdPrev').innerHTML = `${ICON.left}<span>Prev</span>`;
+    $('#rdNext').innerHTML = `<span>Next</span>${ICON.right}`;
+    $('#rdPdfModeBtn').textContent = 'PDF';
+
+    const group = $('#rdDlGroup');
+    group.removeAttribute('style');
+    const wrap = document.createElement('div');
+    wrap.className = 'rd-dl';
+    wrap.innerHTML = `<button type="button" class="rbtn" title="Download" aria-label="Download" aria-expanded="false">${ICON.download}</button>`;
+    group.before(wrap);
+    wrap.append(group);
+    const toggle = wrap.firstElementChild;
+    document.addEventListener('click', e => {
+      const open = toggle.contains(e.target) && !wrap.classList.contains('open');
+      wrap.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    updateAudioUI();
   }
 
   /* ---------- reader controls ---------- */
@@ -944,7 +1061,7 @@ DFC.ready.then(() => {
 
   $('#auPlayBtn').onclick = () => {
     if (audioStatus === 'playing') { if (audioEl && !audioEl.paused) audioEl.pause(); else if ('speechSynthesis' in window) window.speechSynthesis.pause(); audioStatus = 'paused'; updateAudioUI(); }
-    else if (audioStatus === 'paused') { if (audioEl && audioEl.paused) audioEl.play().catch(() => {}); else if ('speechSynthesis' in window) window.speechSynthesis.resume(); audioStatus = 'playing'; updateAudioUI(); }
+    else if (audioStatus === 'paused') { if (audioEl && audioEl.paused) audioEl.play().catch(() => { }); else if ('speechSynthesis' in window) window.speechSynthesis.resume(); audioStatus = 'playing'; updateAudioUI(); }
     else if (audioStatus === 'idle' && speechChunks.length) speakChunkAt(activeChunkIdx >= 0 ? activeChunkIdx : 0);
   };
   $('#auStopBtn').onclick = stopAudio;
@@ -1026,5 +1143,6 @@ DFC.ready.then(() => {
     } catch (e) { $('#bmMsg').textContent = '❌ ' + e.message }
   };
 
+  dressReader();
   renderAll();
 });

@@ -867,3 +867,206 @@
     padding-bottom: 92px;
   }
 }
+
+/* ==================== book cards: whole cover visible, phone + computer ==================== */
+.lib-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.lib-grid > * { min-width: 0; }
+.lib-grid > .empty { grid-column: 1 / -1; }
+.book-cover { height: auto; aspect-ratio: 2 / 3; flex: none; cursor: default; }
+.book-cover[data-read] { cursor: pointer; }
+.book-cover .cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.cover-img:not([src]) { visibility: hidden; }  /* must keep its box so lazy loading can see it */
+.cover-img[hidden] { display: none !important; }
+.cover-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  font: 600 0.95rem/1.35 var(--body, system-ui);
+  color: #f0e6e8;
+  overflow: hidden;
+}
+.cover-img[src] { background: #171215; }
+/* badge sits at the bottom so it no longer covers the title printed on the book */
+.book-cover .tag { top: auto; bottom: 8px; left: 8px; max-width: calc(100% - 16px); z-index: 1; }
+
+.book-body { min-width: 0; }
+.book-body h3, .book-body .by {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.book-body h3 { -webkit-line-clamp: 3; }
+.book-body .by { -webkit-line-clamp: 2; }
+.book-body .chip-row .chip-btn { padding: 3px 10px; font-size: 0.72rem; cursor: default; }
+
+/* Read on its own row, the small buttons share the row below: nothing gets cut off */
+.book-actions { flex-wrap: wrap; gap: 6px; }
+.book-actions > .btn { flex: 1 1 0; min-width: 0; min-height: 40px; align-items: center; padding-left: 0; padding-right: 0; text-align: center; justify-content: center; }
+.book-actions > .btn:first-child { flex-basis: 100%; }
+.book-body > .btn { margin-top: auto; min-height: 40px; align-items: center; display: inline-flex; text-align: center; justify-content: center; }
+
+@media (max-width: 600px) {
+  .lib-main { padding-left: 12px; padding-right: 12px; }
+  .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .book-cover { height: auto; }
+  .book-body { padding: 10px 10px 12px; gap: 5px; }
+  .book-body h3 { font-size: 0.88rem; }
+  .book-body .by { font-size: 0.76rem; }
+  .book-body .desc { -webkit-line-clamp: 2; font-size: 0.75rem; }
+  .book-cover .tag { font-size: 0.66rem; padding: 3px 8px; }
+  .bm-btn { top: 6px; right: 6px; }
+
+  /* tabs and topic filters become one swipeable row instead of stacking */
+  .lib-tabs, #ebTags, #webTopics {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-left: -12px;
+    margin-right: -12px;
+    padding: 0 12px 2px;
+  }
+  .lib-tabs button, #ebTags > *, #webTopics > * { flex: none; white-space: nowrap; }
+}
+
+/* very narrow phones */
+@media (max-width: 340px) {
+  .lib-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Sign in was disappearing from the top bar on phones, and Borrow needs it */
+.lib-page nav #authNavBtn { display: inline-flex !important; white-space: nowrap; }
+
+/* ==================== compact, modern card body ==================== */
+.book-body { padding: 12px 12px 12px; gap: 4px; }
+.book-body h3 { -webkit-line-clamp: 2; }
+.book-body .by { -webkit-line-clamp: 1; }
+.book-body .desc { -webkit-line-clamp: 2; }
+.book-body .desc:empty { display: none; }
+.book-body h3[data-info], .book-cover[data-info] { cursor: pointer; }
+.topics {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #8f8588;
+  text-transform: capitalize;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prog { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font: 500 0.68rem var(--body, system-ui); color: #8f8588; }
+.prog-track { flex: 1; height: 3px; }
+
+/* one row: main action + two icon buttons */
+.book-actions { flex-wrap: nowrap; gap: 6px; padding-top: 8px; }
+.book-actions > .btn,
+.book-body > .btn {
+  height: 36px;
+  min-height: 36px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  transition: filter 0.15s, background 0.15s, transform 0.1s;
+}
+.book-actions > .btn:first-child {
+  flex: 1 1 0;
+  border: 0;
+  font-weight: 700;
+  background: linear-gradient(135deg, #ffbe3d, #f08c00);
+  color: #1a1200;
+  box-shadow: 0 4px 14px rgba(245, 150, 10, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.book-actions > .btn.ghost {
+  flex: 0 0 36px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+  color: #f4eef0;
+}
+.book-actions > .btn:hover { filter: brightness(1.12); }
+.book-actions > .btn:active { transform: scale(0.96); }
+.book-actions svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.book-body > .btn { flex: none; margin-top: auto; }
+
+/* long details scroll inside the popup instead of running off the screen */
+.info-box { max-height: 86vh; max-height: 86dvh; overflow-y: auto; overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .book-body { padding: 9px 8px 9px; gap: 3px; }
+  .book-body .desc { -webkit-line-clamp: 1; }
+  .book-actions { gap: 5px; }
+  .book-actions > .btn.ghost { flex-basis: 33px; }
+}
+
+/* progress line: cards are always dark, so the track stays light; the fill needs display:block to show */
+.book-card .prog-track { background: rgba(255, 255, 255, 0.14); }
+.book-card .prog-fill { display: block; }
+.cover-fallback { overflow-wrap: anywhere; align-content: center; }
+
+/* ==================== modern reader (all screen sizes) ==================== */
+.reader [hidden] { display: none !important; }
+.reader svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.reader svg .solid { fill: currentColor; }
+.reader .rbtn, .reader #auPlayBtn {
+  height: 38px; min-width: 38px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07); color: #f4eef0; white-space: nowrap;
+}
+.reader .rbtn:hover { background: rgba(255, 255, 255, 0.15); color: #fff; border-color: rgba(255, 255, 255, 0.18); }
+.reader-bar { padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; flex-wrap: nowrap; }
+.rd-meta { flex: 1 1 auto; }
+.rd-actions { flex-wrap: nowrap; }
+/* Read / Audio / PDF as one segmented switch */
+.rd-modes { flex-wrap: nowrap; gap: 2px; padding: 3px; border-radius: 13px; background: rgba(255, 255, 255, 0.07); }
+.reader .rd-modes .rbtn { height: 32px; border: 0; border-radius: 10px; background: transparent; }
+.reader .rd-modes .rbtn.on { background: var(--amber); color: #1a1200; }
+
+.rd-dl { position: relative; }
+.rd-dl:has(#rdDlGroup:empty) { display: none; }
+#rdDlGroup { display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; min-width: 190px; gap: 4px; padding: 6px; border-radius: 14px; background: #1c1719; border: 1px solid rgba(245, 163, 10, 0.35); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5); }
+.rd-dl.open #rdDlGroup { display: grid; }
+.reader #rdDlGroup .rbtn { justify-content: flex-start; }
+
+/* audio: one line */
+.audio-bar { justify-content: center; flex-wrap: nowrap; gap: 8px; }
+.audio-badge { position: absolute; left: 16px; }
+.audio-controls { flex: 0 0 auto; flex-wrap: nowrap; gap: 8px; }
+.reader .audio-bar .rbtn { width: 42px; height: 42px; padding: 0; border-radius: 50%; }
+.reader #auPlayBtn { height: 46px; min-width: 120px; border: 0; border-radius: 999px; font-weight: 700; background: linear-gradient(135deg, #ffbe3d, #f08c00); color: #1a1200; box-shadow: 0 6px 18px rgba(245, 150, 10, 0.3); }
+
+.reader-nav { gap: 12px; justify-content: space-between; width: 100%; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
+.rd-jumpbox { white-space: nowrap; }
+.rd-jumpbox input { width: 62px; height: 38px; border-radius: 12px; }
+@media (min-width: 760px) { .reader-nav { justify-content: center; gap: 24px; } }
+@media (max-width: 900px) { .audio-badge { display: none; } }
+
+@media (max-width: 680px) {
+  /* row 1: close + title, row 2: mode switch + tools */
+  .reader-bar { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; padding-left: 10px; padding-right: 10px; }
+  .rd-meta { grid-column: 2 / -1; }
+  .rd-modes { grid-row: 2; grid-column: 1 / 3; justify-self: start; }
+  .rd-actions { grid-row: 2; grid-column: 3; gap: 4px; }
+  .reader .rd-actions > .rbtn, .reader .rd-dl > .rbtn { min-width: 34px; width: 34px; height: 36px; padding: 0; }
+  .reader .rd-modes .rbtn { min-width: 0; padding: 0 10px; }
+  .reader-pages { padding: 16px 8px 32px; }
+}
+@media (max-width: 340px) {
+  .audio-bar, .audio-controls { gap: 5px; }
+  .reader .audio-bar .rbtn { width: 38px; height: 38px; min-width: 38px; }
+  .reader #auPlayBtn { min-width: 104px; }
+  .reader .rd-modes .rbtn { padding: 0 7px; }
+  .reader .rd-actions > .rbtn, .reader .rd-dl > .rbtn { min-width: 30px; width: 30px; }
+}
