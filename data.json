@@ -824,7 +824,17 @@
         "price": 0
       }
     ],
-    "market": [],
+    "market": [
+      {
+        "id": "ma1798451760976",
+        "t": "Understanding the love",
+        "a": "Davis kamonjo",
+        "desc": "",
+        "cover": "assets/uploads/1798451771500-0.jpg",
+        "price": 800,
+        "wa": "254759815073"
+      }
+    ],
     "borrow": [
       {
         "id": "br1",
