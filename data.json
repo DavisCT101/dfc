@@ -515,6 +515,16 @@
     "waOwner": "254712345678",
     "ebooks": [
       {
+        "id": "eb1798447641642",
+        "t": "The millionaire fastlane",
+        "a": "M. J. DeMarco",
+        "desc": "",
+        "cover": "",
+        "pdf": "assets/books/1798447641707-the-millionaire-fastlane.pdf",
+        "tags": [],
+        "price": 0
+      },
+      {
         "id": "eb1798447088402",
         "t": "Rich dad poor dad",
         "a": "Robert Kiyosaki",
