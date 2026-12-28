@@ -515,6 +515,16 @@
     "waOwner": "254712345678",
     "ebooks": [
       {
+        "id": "eb1798445710896",
+        "t": "Atomic habits",
+        "a": "James clear",
+        "desc": "",
+        "cover": "",
+        "pdf": "assets/books/1798445710958-atomic-habits.pdf",
+        "tags": [],
+        "price": 0
+      },
+      {
         "id": "eb2",
         "t": "Lectures on Revival",
         "a": "Charles Finney",
