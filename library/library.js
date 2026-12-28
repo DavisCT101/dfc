@@ -509,6 +509,10 @@ DFC.ready.then(() => {
   const THEMES = ['dark', 'sepia', 'light'];
   const SKELETON = '<div class="rd-skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
   let themeIdx = 0, fontSize = 16;
+  /* PDF View zoom. 1 = the whole page fits the screen; A+ / A- changes it (--pdf-zoom on #rdPages). */
+  let pdfZoom = 1;
+  const PDF_ZOOM_MIN = 0.5, PDF_ZOOM_MAX = 4;
+  const applyPdfZoom = () => $('#rdPages').style.setProperty('--pdf-zoom', pdfZoom);
   let activeBook = null, pageNum = 1, totalPages = 0, progKey = '';
   let currentMode = 'read', currentParas = [], speechChunks = [], activeChunkIdx = -1;
   let audioEl = null, audioRunId = 0, audioStatus = 'idle';
@@ -870,6 +874,8 @@ DFC.ready.then(() => {
     stopAudio();
     $('#reader').hidden = false;
     document.body.style.overflow = 'hidden';
+    pdfZoom = 1;          // every book starts fitted to the screen
+    applyPdfZoom();
 
     const isLocal = bookObj.kind === 'local';
     if (isLocal && mode === 'read') mode = 'pdf';   // DFC vault books open in PDF view by default
@@ -1038,8 +1044,19 @@ DFC.ready.then(() => {
     themeIdx = (themeIdx + 1) % THEMES.length;
     $('#rdTextPane').className = `reader-pages theme-${THEMES[themeIdx]}`;
   };
-  $('#rdFontDec').onclick = () => { fontSize = Math.max(14, fontSize - 1); $('#rdSheet').style.fontSize = fontSize + 'px'; };
-  $('#rdFontInc').onclick = () => { fontSize = Math.min(24, fontSize + 1); $('#rdSheet').style.fontSize = fontSize + 'px'; };
+  /* A- / A+ resize the reading text — and zoom the page in PDF View, where there is no text to resize. */
+  const setReaderScale = dir => {
+    if (currentMode === 'pdf') {
+      pdfZoom = Math.min(PDF_ZOOM_MAX, Math.max(PDF_ZOOM_MIN, Math.round(pdfZoom * (dir > 0 ? 1.2 : 1 / 1.2) * 100) / 100));
+      applyPdfZoom();
+      toast(`PDF zoom ${Math.round(pdfZoom * 100)}%`);
+      return;
+    }
+    fontSize = Math.min(24, Math.max(14, fontSize + dir));
+    $('#rdSheet').style.fontSize = fontSize + 'px';
+  };
+  $('#rdFontDec').onclick = () => setReaderScale(-1);
+  $('#rdFontInc').onclick = () => setReaderScale(1);
   $('#rdPrev').onclick = () => showReaderPage(pageNum - 1);
   $('#rdNext').onclick = () => showReaderPage(pageNum + 1);
   $('#rdBack').onclick = () => {

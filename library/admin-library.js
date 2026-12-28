@@ -26,8 +26,88 @@ window.DFCLibrary = (() => {
         return d;
     };
     const day = offset => { const d = new Date(Date.now() + offset * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
-    const cover = u => { const s = DFC.url(u); return s ? `style="background-image:url('${E(s)}')"` : '' };
     const field = (label, name, value, attrs = '') => `<label>${label}<input name="${name}" value="${E(value == null ? '' : value)}" ${attrs}></label>`;
+
+    /* Covers: exactly the chain the public library cards use — admin's cover photo →
+       the server's render of page 1 → pdf.js → the plain gradient placeholder. */
+    const thumbs = new Map();      // pdf path -> picture URL, so re-renders are instant
+    let thumbQueue = Promise.resolve();
+    const base = () => (typeof API_BASE !== 'undefined' ? API_BASE : '');
+
+    function coverHtml(b) {
+        const src = b.cover ? DFC.url(b.cover) : (b.pdf && thumbs.has(b.pdf) ? thumbs.get(b.pdf) : '');
+        return `<img class="cover-img"${src ? ` src="${E(src)}"` : ''}${b.pdf && !src ? ` data-pdf="${E(b.pdf)}"` : ''} alt="" loading="lazy">`;
+    }
+
+    function ensurePdfJs() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if (pdfjsLoading) return pdfjsLoading;
+        pdfjsLoading = new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+            s.onload = () => {
+                if (window.pdfjsLib?.GlobalWorkerOptions)
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                resolve(window.pdfjsLib);
+            };
+            s.onerror = () => reject(new Error('pdf.js could not be loaded'));
+            document.head.appendChild(s);
+        });
+        return pdfjsLoading;
+    }
+    let pdfjsLoading = null;
+
+    async function drawFirstPage(path) {
+        const lib = await ensurePdfJs();
+        const task = lib.getDocument({ url: DFC.url(path), disableAutoFetch: true, disableStream: true });
+        try {
+            const page = await (await task.promise).getPage(1);
+            const vp = page.getViewport({ scale: 420 / page.getViewport({ scale: 1 }).width });
+            const c = document.createElement('canvas');
+            c.width = vp.width; c.height = vp.height;
+            await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+            return c.toDataURL('image/jpeg', 0.82);
+        } finally {
+            task.destroy();
+        }
+    }
+
+    function renderThumb(img) {
+        const path = img.dataset.pdf;
+        delete img.dataset.pdf;
+        thumbQueue = thumbQueue.then(async () => {     // one at a time: kinder to memory
+            try {
+                if (!thumbs.has(path)) thumbs.set(path, await drawFirstPage(path));
+                img.hidden = false;
+                img.src = thumbs.get(path);
+            } catch {
+                img.hidden = true;                      // the gradient placeholder stays
+            }
+        });
+    }
+
+    function loadThumb(img) {
+        const path = img.dataset.pdf;
+        if (!path) return;
+        if (thumbs.has(path)) { delete img.dataset.pdf; img.src = thumbs.get(path); return; }
+        img.onerror = () => { img.onerror = () => { img.hidden = true; }; img.dataset.pdf = path; renderThumb(img); };
+        img.src = `${base()}/api/book?action=book-page&pdf=${encodeURIComponent(path)}&page=1&w=420`;
+    }
+
+    function watchCovers() {
+        const imgs = document.querySelectorAll('#view .cover-img');
+        if (typeof IntersectionObserver === 'undefined') { imgs.forEach(loadThumb); return }
+        const io = new IntersectionObserver(es => es.forEach(e => {
+            if (!e.isIntersecting) return;
+            io.unobserve(e.target);
+            loadThumb(e.target);
+        }), { rootMargin: '300px' });
+        imgs.forEach(img => {
+            if (img.dataset.pdf && !img.getAttribute('src')) io.observe(img);
+            else if (!img.dataset.pdf) img.onerror = () => { img.hidden = true; };
+            else img.onerror = () => { img.onerror = () => { img.hidden = true; }; renderThumb(img); };  // broken admin cover
+        });
+    }
 
     /* ---------- views ---------- */
     function form(lib) {
@@ -50,8 +130,9 @@ window.DFCLibrary = (() => {
             const info = tab === 'ebooks' ? (b.price ? `KSh ${b.price}` : 'Free') + (b.pdf ? '' : ' · no PDF')
                 : tab === 'market' ? `KSh ${b.price || 0}`
                     : `${b.available} of ${b.copies} available`;
-            return `<div class="row"><div class="thumb bk" ${cover(b.cover)}></div><div class="g1"><b>${E(b.t)}</b><p>${E(b.a || 'Unknown')} · ${E(info)}</p></div><div class="acts"><button class="btn s g" data-l="edit" data-i="${i}">Edit</button><button class="btn s d" data-l="del" data-i="${i}">Delete</button></div></div>`;
+            return `<div class="row"><div class="thumb bk">${coverHtml(b)}</div><div class="g1"><b>${E(b.t)}</b><p>${E(b.a || 'Unknown')} · ${E(info)}</p></div><div class="acts"><button class="btn s g" data-l="edit" data-i="${i}">Edit</button><button class="btn s d" data-l="del" data-i="${i}">Delete</button></div></div>`;
         }).join('');
+        setTimeout(watchCovers, 0);   // admin.js writes this HTML into #view after view() returns
         return `<section class="card"><h3>${TABS[tab]} (${lib[tab].length})</h3>${rows || '<div class="empty">No books here yet.</div>'}</section>`;
     }
 

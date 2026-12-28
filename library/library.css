@@ -824,20 +824,32 @@
   cursor: default;
 }
 
-/* PDF view pane (server-rendered page images, the real PDF file as the fallback) */
-#rdPages img {
-  max-width: 100%;
+/* PDF view pane (server-rendered page images, the real PDF file as the fallback).
+   The whole page fits the screen at --pdf-zoom: 1; A+ / A- raises it. Children are centred with
+   auto margins instead of justify-content, so a zoomed page still scrolls from its top-left corner
+   instead of being clipped on both sides. */
+#rdPages {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+#rdPages > * {
+  margin: auto;
+}
+#rdPages img,
+#rdPages canvas {
+  width: auto;
   height: auto;
-  align-self: flex-start;
+  max-width: calc(100% * var(--pdf-zoom, 1));
+  max-height: calc(100% * var(--pdf-zoom, 1));
   border-radius: 6px;
   background: #fff;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
 }
 #rdPages .rd-pdf-frame {
-  width: min(940px, 100%);
-  height: 100%;
+  width: calc(100% * var(--pdf-zoom, 1));
+  max-width: calc(940px * var(--pdf-zoom, 1));
+  height: calc(100% * var(--pdf-zoom, 1));
   min-height: 60vh;
-  align-self: stretch;
   border: 0;
   border-radius: 10px;
   background: #fff;
